@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Residential Electrical Wiring Simulator (Photo-Flip Edition)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -185,8 +184,8 @@
       .no-print { display: none !important; }
     }
   </style>
-</head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.-right-2{right:-0.5rem}.-top-2{top:-0.5rem}.top-full{top:100%}.z-0{z-index:0}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mr-1{margin-right:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-3{height:0.75rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-full{height:100%}.h-44{height:11rem}.max-h-32{max-height:8rem}.max-h-40{max-height:10rem}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.max-h-\[95vh\]{max-height:95vh}.min-h-\[16px\]{min-height:16px}.min-h-\[400px\]{min-height:400px}.min-h-\[420px\]{min-height:420px}.min-h-screen{min-height:100vh}.w-3{width:0.75rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-full{width:100%}.w-32{width:8rem}.w-44{width:11rem}.min-w-\[260px\]{min-width:260px}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-\[1400px\]{max-width:1400px}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-around{justify-content:space-around}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.overflow-x-hidden{overflow-x:hidden}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-dashed{border-style:dashed}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-amber-700{--tw-border-opacity:1;border-color:rgb(180 83 9 / var(--tw-border-opacity, 1))}.border-green-300{--tw-border-opacity:1;border-color:rgb(134 239 172 / var(--tw-border-opacity, 1))}.border-indigo-500\/40{border-color:rgb(99 102 241 / 0.4)}.border-indigo-500\/50{border-color:rgb(99 102 241 / 0.5)}.border-indigo-500\/60{border-color:rgb(99 102 241 / 0.6)}.border-red-300{--tw-border-opacity:1;border-color:rgb(252 165 165 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-400{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.border-slate-500{--tw-border-opacity:1;border-color:rgb(100 116 139 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.border-amber-400{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11 / var(--tw-border-opacity, 1))}.border-amber-500\/70{border-color:rgb(245 158 11 / 0.7)}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-green-600{--tw-bg-opacity:1;background-color:rgb(22 163 74 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-950\/80{background-color:rgb(30 27 75 / 0.8)}.bg-neutral-950{--tw-bg-opacity:1;background-color:rgb(10 10 10 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/85{background-color:rgb(2 6 23 / 0.85)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-green-500{--tw-bg-opacity:1;background-color:rgb(34 197 94 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.object-contain{object-fit:contain}.p-0\.5{padding:0.125rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-3{padding-bottom:0.75rem}.pl-4{padding-left:1rem}.pr-1{padding-right:0.25rem}.pt-2{padding-top:0.5rem}.text-center{text-align:center}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.accent-amber-500{accent-color:#f59e0b}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-amber-400{--tw-ring-opacity:1;--tw-ring-color:rgb(251 191 36 / var(--tw-ring-opacity, 1))}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.file\:mr-2::file-selector-button{margin-right:0.5rem}.file\:rounded-lg::file-selector-button{border-radius:0.5rem}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-indigo-600::file-selector-button{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.file\:px-2\.5::file-selector-button{padding-left:0.625rem;padding-right:0.625rem}.file\:py-1::file-selector-button{padding-top:0.25rem;padding-bottom:0.25rem}.file\:text-xs::file-selector-button{font-size:0.75rem;line-height:1rem}.file\:font-semibold::file-selector-button{font-weight:600}.file\:text-white::file-selector-button{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:border-red-500:hover{--tw-border-opacity:1;border-color:rgb(239 68 68 / var(--tw-border-opacity, 1))}.hover\:border-slate-500:hover{--tw-border-opacity:1;border-color:rgb(100 116 139 / var(--tw-border-opacity, 1))}.hover\:border-slate-400:hover{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-red-900\/70:hover{background-color:rgb(127 29 29 / 0.7)}.hover\:bg-red-900\/80:hover{background-color:rgb(127 29 29 / 0.8)}.hover\:bg-slate-300:hover{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-600:hover{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-slate-950:hover{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.hover\:ring-4:hover{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(4px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.hover\:ring-amber-400:hover{--tw-ring-opacity:1;--tw-ring-color:rgb(251 191 36 / var(--tw-ring-opacity, 1))}.hover\:file\:bg-indigo-500::file-selector-button:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-amber-400:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(251 191 36 / var(--tw-ring-opacity, 1))}.focus\:ring-amber-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(245 158 11 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:col-span-2{grid-column:span 2 / span 2}.sm\:block{display:block}.sm\:w-8{width:2rem}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:p-4{padding:1rem}.sm\:p-6{padding:1.5rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:block{display:block}.md\:w-72{width:18rem}.md\:flex-row{flex-direction:row}.md\:overflow-hidden{overflow:hidden}.md\:border-l{border-left-width:1px}.md\:border-t-0{border-top-width:0px}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:block{display:block}.lg\:w-80{width:20rem}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:overflow-hidden{overflow:hidden}.lg\:border-b-0{border-bottom-width:0px}.lg\:border-r{border-right-width:1px}}@media (min-width: 1280px){.xl\:inline{display:inline}}</style></head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col overflow-x-hidden" data-new-gr-c-s-check-loaded="14.1355.0" data-gr-ext-installed="" data-gr-aaa-loaded="14.1355.0">
 
   <!-- ========================================================= -->
   <!-- 1. TOP NAVIGATION BAR                                     -->
@@ -217,16 +216,16 @@
       <!-- Wire Color Selector Pills -->
       <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1">
         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 hidden xl:inline">Wire:</span>
-        <button data-wire-color="black" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer">
+        <button data-wire-color="black" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ring-2 ring-amber-400 border-amber-400 bg-slate-700 text-white">
           <span class="w-3 h-3 rounded-full bg-neutral-950 border border-slate-400"></span> Black
         </button>
-        <button data-wire-color="white" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer">
+        <button data-wire-color="white" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer border-slate-700 bg-slate-800 text-slate-300">
           <span class="w-3 h-3 rounded-full bg-white border border-slate-400"></span> White
         </button>
-        <button data-wire-color="red" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer">
+        <button data-wire-color="red" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer border-slate-700 bg-slate-800 text-slate-300">
           <span class="w-3 h-3 rounded-full bg-red-600 border border-red-300"></span> Red
         </button>
-        <button data-wire-color="green" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer">
+        <button data-wire-color="green" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer border-slate-700 bg-slate-800 text-slate-300">
           <span class="w-3 h-3 rounded-full bg-green-600 border border-green-300"></span> Green
         </button>
       </div>
@@ -234,7 +233,7 @@
       <!-- Mode Toggles & Actions -->
       <div class="flex flex-wrap items-center gap-2">
         <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 cursor-pointer hover:border-slate-500">
-          <input id="examModeToggle" type="checkbox" class="accent-amber-500 rounded cursor-pointer" />
+          <input id="examModeToggle" type="checkbox" class="accent-amber-500 rounded cursor-pointer">
           <span>Exam Mode</span>
         </label>
 
@@ -276,9 +275,9 @@
       <div class="flex-1 min-w-[260px]">
         <div class="flex items-center gap-2">
           <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Objective</span>
-          <h2 id="labTitle" class="font-bold text-white text-sm">Lab 1: Standard Duplex Outlet</h2>
+          <h2 id="labTitle" class="font-bold text-white text-sm">Lab 1: Standard Duplex Outlet (15A 120V)</h2>
         </div>
-        <p id="labObjective" class="text-xs text-slate-300 mt-0.5"></p>
+        <p id="labObjective" class="text-xs text-slate-300 mt-0.5">Wire the 120V Breaker Feed to the Duplex Outlet with proper polarity and grounding. Flip the breaker ON and plug in the NEC Outlet Tester.</p>
       </div>
 
       <!-- Sandbox Device Adder -->
@@ -292,9 +291,7 @@
         <button data-add-device="light" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2.5 py-1 rounded-lg cursor-pointer">+ Light</button>
       </div>
 
-      <div id="simStatusBadge" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 shrink-0">
-        Power: OFF
-      </div>
+      <div id="simStatusBadge" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 shrink-0">Power: OFF</div>
     </div>
 
     <!-- MOCK STUD WALL CANVAS -->
@@ -315,7 +312,52 @@
       <svg id="wireSvg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
 
       <!-- Wall Devices Layer -->
-      <div id="wallComponentsLayer" class="relative z-20 flex-1 flex flex-wrap items-center justify-around gap-4 p-4 sm:p-6"></div>
+      <div id="wallComponentsLayer" class="relative z-20 flex-1 flex flex-wrap items-center justify-around gap-4 p-4 sm:p-6"><div class="flex flex-col items-center gap-2 relative" data-comp-id="breaker">
+            <div class="bg-slate-700 border-4 border-slate-800 rounded-xl p-3 w-44 shadow-xl flex flex-col items-center gap-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-300 bg-slate-800 px-2 py-0.5 rounded w-full text-center">120V 15A Panel</div>
+              <button data-action="toggle-breaker" class="w-full py-2 px-3 rounded-lg font-extrabold text-xs uppercase border-2 transition cursor-pointer flex items-center justify-between bg-slate-900 border-slate-600 text-slate-300 hover:border-slate-400">
+                <span>15A</span><span>OFF</span>
+              </button>
+              
+              <button data-inspect="breaker" class="w-full bg-slate-900 hover:bg-slate-800 border-2 border-amber-500/70 rounded-lg p-2 text-center transition cursor-pointer">
+                <div class="flex justify-center gap-2 mb-1">
+                  <span class="w-3 h-3 rounded-full bg-neutral-950 border border-amber-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-white border border-slate-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-green-500 border border-green-300"></span>
+                </div>
+                <div class="text-xs font-bold text-amber-400">Inspect / Wire</div>
+                <div class="text-[10px] text-slate-400">0 wires</div>
+              </button>
+            </div>
+            <span class="text-xs font-bold text-slate-900 bg-white/95 px-2.5 py-0.5 rounded-full shadow">15A Breaker Panel</span>
+          </div><div class="flex flex-col items-center gap-2 relative" data-comp-id="outlet1">
+            <div data-inspect="outlet1" class="junction-box rounded-xl w-32 h-44 p-2 flex items-center justify-center cursor-pointer hover:ring-4 hover:ring-amber-400 transition relative">
+              
+              <div class="wall-thumb w-full h-full flex items-center justify-center overflow-hidden "><div class="w-full h-full flex items-center justify-center" style="display: none;"><svg viewBox="0 0 220 360" class="device-svg" style="height: 100%; width: auto; max-width: 100%;">
+            <path d="M75 10 h70 v38 h-70 z M75 312 h70 v38 h-70 z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"></path>
+            <circle cx="110" cy="28" r="8" fill="#94a3b8"></circle><circle cx="110" cy="332" r="8" fill="#94a3b8"></circle>
+            <rect x="46" y="46" width="128" height="268" rx="18" fill="#fefce8" stroke="#94a3b8" stroke-width="4"></rect>
+            <g transform="translate(110,114)">
+              <circle r="46" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"></circle>
+              <rect x="-23" y="-22" width="7" height="28" rx="2" fill="#0f172a"></rect>
+              <rect x="16" y="-19" width="7" height="22" rx="2" fill="#0f172a"></rect>
+              <path d="M-7 24 v-10 a7 7 0 0 1 14 0 v10 z" fill="#0f172a"></path>
+            </g>
+            <circle cx="110" cy="180" r="6" fill="#475569"></circle>
+            <g transform="translate(110,246)">
+              <circle r="46" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"></circle>
+              <rect x="-23" y="-22" width="7" height="28" rx="2" fill="#0f172a"></rect>
+              <rect x="16" y="-19" width="7" height="22" rx="2" fill="#0f172a"></rect>
+              <path d="M-7 24 v-10 a7 7 0 0 1 14 0 v10 z" fill="#0f172a"></path>
+            </g>
+          </svg></div><img class="w-full h-full object-contain rounded-md" src="./images/Outlet.png" style="display: block;"></div>
+              <span class="absolute -top-2 -right-2 bg-slate-900 text-amber-400 border border-amber-500 text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">0w</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <span class="text-xs font-bold text-slate-900 bg-white/95 px-2.5 py-0.5 rounded-full shadow">Duplex Outlet</span>
+              <button data-tester="outlet1" class="text-[11px] font-bold px-2.5 py-1 rounded-lg shadow cursor-pointer transition bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300">🔌 Plug In Tester</button>
+            </div>
+          </div></div>
 
       <div class="wood-plate h-5 w-full z-10 shrink-0"></div>
     </div>
@@ -347,7 +389,7 @@
           <span id="wireListHeader">Active Connections (0 wires)</span>
           <span id="wireListChevron">▼</span>
         </button>
-        <div id="wallWireList" class="hidden mt-2 max-h-32 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+        <div id="wallWireList" class="hidden mt-2 max-h-32 overflow-y-auto space-y-1.5 text-xs pr-1"><div class="text-slate-500 italic">No wires connected yet.</div></div>
       </div>
     </div>
   </main>
@@ -421,16 +463,16 @@
           <div class="bg-slate-900 border border-slate-700 rounded-xl p-3">
             <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Active Wire Color</div>
             <div class="grid grid-cols-2 gap-1.5">
-              <button data-wire-color="black" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+              <button data-wire-color="black" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ring-2 ring-amber-400 border-amber-400 bg-slate-700 text-white">
                 <span class="w-3 h-3 rounded-full bg-neutral-950 border border-slate-400"></span> Black
               </button>
-              <button data-wire-color="white" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+              <button data-wire-color="white" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer border-slate-700 bg-slate-800 text-slate-300">
                 <span class="w-3 h-3 rounded-full bg-white border border-slate-400"></span> White
               </button>
-              <button data-wire-color="red" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+              <button data-wire-color="red" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer border-slate-700 bg-slate-800 text-slate-300">
                 <span class="w-3 h-3 rounded-full bg-red-600 border border-red-300"></span> Red
               </button>
-              <button data-wire-color="green" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+              <button data-wire-color="green" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer border-slate-700 bg-slate-800 text-slate-300">
                 <span class="w-3 h-3 rounded-full bg-green-600 border border-green-300"></span> Green
               </button>
             </div>
@@ -450,7 +492,7 @@
   <!-- ========================================================= -->
   <!-- 4. TEACHER HOTSPOT CALIBRATION MODAL                      -->
   <!-- ========================================================= -->
-  <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+  <div id="teacherModal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="bg-slate-900 border border-indigo-500/60 rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="bg-indigo-950/80 px-4 py-3 border-b border-indigo-500/40 flex items-center justify-between">
         <div>
@@ -462,10 +504,10 @@
 
       <div class="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
         <!-- Left: Controls -->
-        <div class="w-full lg:w-80 bg-slate-800 p-4 border-b lg:border-b-0 lg:border-r border-slate-700 space-y-3 overflow-y-auto">
+        <div class="w-full lg:w-80 bg-slate-800 p-4 border-b lg:border-b-0 lg:border-r border-slate-700 space-y-3 overflow-y-auto" data-dashlane-rid="b28ee0a87730047f" data-dashlane-classification="identity">
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">1. Select Device Type</label>
-            <select id="calDeviceSelect" class="w-full bg-slate-900 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-2">
+            <select id="calDeviceSelect" class="w-full bg-slate-900 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-2" data-dashlane-rid="0392fb320304c017" data-dashlane-classification="misc-nationality">
               <option value="outlet">Duplex Outlet</option>
               <option value="gfci">GFCI Outlet</option>
               <option value="switch1">Single-Pole Switch</option>
@@ -479,31 +521,46 @@
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">2. Select Side</label>
             <div class="grid grid-cols-2 gap-2">
-              <button id="calSideFrontBtn" class="py-1.5 rounded-lg text-xs font-bold border cursor-pointer">Front View</button>
-              <button id="calSideBackBtn" class="py-1.5 rounded-lg text-xs font-bold border cursor-pointer">Rear View</button>
+              <button id="calSideFrontBtn" class="py-1.5 rounded-lg text-xs font-bold border cursor-pointer bg-slate-900 text-slate-300 border-slate-600" data-dashlane-label="true" data-dashlane-rid="12e22846ff348969" data-dashlane-classification="action">Front View</button>
+              <button id="calSideBackBtn" class="py-1.5 rounded-lg text-xs font-bold border cursor-pointer bg-amber-500 text-slate-950 border-amber-400" data-dashlane-label="true" data-dashlane-rid="a4d9c8b76ed3e10e" data-dashlane-classification="action">Rear View</button>
             </div>
           </div>
 
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">3. Local Folder Filename (./images/)</label>
-            <input id="calFilenameInput" type="text" class="w-full bg-slate-900 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-1.5" />
+            <input id="calFilenameInput" type="text" class="w-full bg-slate-900 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-1.5" data-dashlane-rid="10c262d76790b066" data-dashlane-classification="other">
           </div>
 
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Preview Local Photo Now (Optional)</label>
-            <input id="calPhotoUpload" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+            <input id="calPhotoUpload" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" data-dashlane-rid="e613209313ae2017" data-dashlane-classification="other">
           </div>
 
           <div>
             <label class="block text-xs font-bold uppercase text-slate-400 mb-1">4. Screw Side Assignment</label>
-            <div id="calScrewList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></div>
+            <div id="calScrewList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs">
+        <div class="flex items-center justify-between bg-slate-900 border border-slate-700 rounded px-2 py-1">
+          <span class="truncate text-slate-200">L1 Hot (120V Black)</span>
+          <button data-toggle-side="hot" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 hover:bg-indigo-600 text-white uppercase cursor-pointer" data-dashlane-label="true" data-dashlane-rid="4473c2d659136e68" data-dashlane-classification="action">back</button>
+        </div>
+      
+        <div class="flex items-center justify-between bg-slate-900 border border-slate-700 rounded px-2 py-1">
+          <span class="truncate text-slate-200">N Neutral Bus</span>
+          <button data-toggle-side="neutral" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 hover:bg-indigo-600 text-white uppercase cursor-pointer" data-dashlane-label="true" data-dashlane-rid="57f00365cafeeca9" data-dashlane-classification="action">back</button>
+        </div>
+      
+        <div class="flex items-center justify-between bg-slate-900 border border-slate-700 rounded px-2 py-1">
+          <span class="truncate text-slate-200">G Ground Bus</span>
+          <button data-toggle-side="ground" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 hover:bg-indigo-600 text-white uppercase cursor-pointer" data-dashlane-label="true" data-dashlane-rid="ac3edfcb388badb6" data-dashlane-classification="action">back</button>
+        </div>
+      </div>
           </div>
 
           <div class="pt-2 border-t border-slate-700 space-y-2">
-            <button id="calSaveBrowserBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-lg cursor-pointer">💾 Save to Browser</button>
-            <button id="calDownloadHtmlBtn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold py-2 rounded-lg cursor-pointer">⬇ Download Calibrated index.html</button>
-            <button id="calResetBtn" class="w-full bg-slate-700 hover:bg-red-900/70 text-slate-200 text-xs font-semibold py-1.5 rounded-lg cursor-pointer">↺ Reset Defaults</button>
-            <div id="calStatusMsg" class="text-[11px] text-emerald-400 font-semibold text-center min-h-[16px]"></div>
+            <button id="calSaveBrowserBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-lg cursor-pointer" data-dashlane-label="true" data-dashlane-rid="4397ad25d7530f5e" data-dashlane-classification="action">💾 Save to Browser</button>
+            <button id="calDownloadHtmlBtn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold py-2 rounded-lg cursor-pointer" data-dashlane-label="true" data-dashlane-rid="411e83f8c64d38ab" data-dashlane-classification="action">⬇ Download Calibrated index.html</button>
+            <button id="calResetBtn" class="w-full bg-slate-700 hover:bg-red-900/70 text-slate-200 text-xs font-semibold py-1.5 rounded-lg cursor-pointer" data-dashlane-label="true" data-dashlane-rid="689a3b04af657dd5" data-dashlane-classification="action">↺ Reset Defaults</button>
+            <div id="calStatusMsg" class="text-[11px] text-emerald-400 font-semibold text-center min-h-[16px]">✓ Saved calibration to this browser!</div>
           </div>
         </div>
 
@@ -511,7 +568,21 @@
         <div class="flex-1 bg-slate-950 p-4 flex flex-col items-center justify-center min-h-[420px]">
           <div class="text-xs text-slate-400 mb-2">Drag any screw circle onto the exact terminal in the photo:</div>
           <div class="viewer-stage border-2 border-dashed border-indigo-500/50 rounded-xl bg-slate-900/60">
-            <div id="calMediaFrame" class="device-media-frame"></div>
+            <div id="calMediaFrame" class="device-media-frame"><svg viewBox="0 0 240 340" class="device-svg">
+          <rect x="18" y="14" width="204" height="312" rx="14" fill="#334155" stroke="#1e293b" stroke-width="6"></rect>
+          <rect x="34" y="32" width="172" height="96" rx="8" fill="#1e293b"></rect>
+          <text x="120" y="68" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="800">120V 15A FEED</text>
+          <text x="120" y="92" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">PANEL BUS TERMINALS</text>
+          <rect x="38" y="155" width="48" height="135" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2"></rect>
+          <rect x="96" y="155" width="48" height="135" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"></rect>
+          <rect x="154" y="155" width="48" height="135" rx="8" fill="#15803d" stroke="#86efac" stroke-width="2"></rect>
+          <text x="62" y="182" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">L1 HOT</text>
+          <text x="120" y="182" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">NEU</text>
+          <text x="178" y="182" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">GND</text>
+          <text x="62" y="274" text-anchor="middle" fill="#94a3b8" font-size="10">120V</text>
+          <text x="120" y="274" text-anchor="middle" fill="#475569" font-size="10">0V</text>
+          <text x="178" y="274" text-anchor="middle" fill="#dcfce7" font-size="10">EGC</text>
+        </svg><div class="hotspots-layer"><div class="screw-hotspot screw-black" style="left: 26%; top: 66%; cursor: grab;"><span class="screw-slot"></span><span class="pointer-events-none absolute top-full mt-1 px-1.5 py-0.5 rounded bg-slate-950/90 text-[10px] font-bold text-amber-300 whitespace-nowrap">L1 Hot (120V Black) (26%, 66%)</span></div><div class="screw-hotspot screw-silver" style="left: 50%; top: 66%; cursor: grab;"><span class="screw-slot"></span><span class="pointer-events-none absolute top-full mt-1 px-1.5 py-0.5 rounded bg-slate-950/90 text-[10px] font-bold text-amber-300 whitespace-nowrap">N Neutral Bus (50%, 66%)</span></div><div class="screw-hotspot screw-green" style="left: 74%; top: 66%; cursor: grab;"><span class="screw-slot"></span><span class="pointer-events-none absolute top-full mt-1 px-1.5 py-0.5 rounded bg-slate-950/90 text-[10px] font-bold text-amber-300 whitespace-nowrap">G Ground Bus (74%, 66%)</span></div></div></div>
           </div>
         </div>
       </div>
@@ -534,11 +605,11 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <div class="sm:col-span-2">
           <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Student Full Name</label>
-          <input id="studentNameInput" type="text" placeholder="Enter your name..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          <input id="studentNameInput" type="text" placeholder="Enter your name..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
         </div>
         <div>
           <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Class Period</label>
-          <input id="studentPeriodInput" type="text" placeholder="e.g. Period 3" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+          <input id="studentPeriodInput" type="text" placeholder="e.g. Period 3" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none">
         </div>
       </div>
 
@@ -573,84 +644,280 @@
      *************************************************************************/
     // __CALIBRATION_DATA_START__
     const DEFAULT_DEVICE_CONFIG = {
-      breaker: {
-        name: '15A Breaker Feed',
-        frontImg: '',
-        backImg: '',
-        terminals: [
-          { id: 'hot',     label: 'L1 Hot (120V Black)', type: 'black',  side: 'back', x: 26, y: 66 },
-          { id: 'neutral', label: 'N Neutral Bus',       type: 'silver', side: 'back', x: 50, y: 66 },
-          { id: 'ground',  label: 'G Ground Bus',        type: 'green',  side: 'back', x: 74, y: 66 }
-        ]
+  "breaker": {
+    "name": "15A Breaker Feed",
+    "frontImg": "",
+    "backImg": "",
+    "terminals": [
+      {
+        "id": "hot",
+        "label": "L1 Hot (120V Black)",
+        "type": "black",
+        "side": "back",
+        "x": 26,
+        "y": 66
       },
-      outlet: {
-        name: 'Duplex Outlet',
-        frontImg: './images/Outlet.png',
-        backImg: './images/Outlet Front-Rev.jpg',
-        terminals: [
-          { id: 'brass_top',  label: 'Top Brass (Hot)',         type: 'brass',  side: 'back', x: 20, y: 37 },
-          { id: 'brass_bot',  label: 'Bottom Brass (Hot)',      type: 'brass',  side: 'back', x: 20, y: 56 },
-          { id: 'silver_top', label: 'Top Silver (Neutral)',    type: 'silver', side: 'back', x: 80, y: 37 },
-          { id: 'silver_bot', label: 'Bottom Silver (Neutral)', type: 'silver', side: 'back', x: 80, y: 56 },
-          { id: 'ground',     label: 'Green Ground Screw',      type: 'green',  side: 'back', x: 78, y: 78 }
-        ]
+      {
+        "id": "neutral",
+        "label": "N Neutral Bus",
+        "type": "silver",
+        "side": "back",
+        "x": 50,
+        "y": 66
       },
-      gfci: {
-        name: 'GFCI Outlet',
-        frontImg: './images/GFCI Front.png',
-        backImg: './images/GFCI Back.png',
-        terminals: [
-          { id: 'line_hot', label: 'LINE Hot (Brass)',      type: 'brass',  side: 'back', x: 19, y: 33 },
-          { id: 'line_neu', label: 'LINE Neutral (Silver)', type: 'silver', side: 'back', x: 81, y: 33 },
-          { id: 'load_hot', label: 'LOAD Hot (Brass)',      type: 'brass',  side: 'back', x: 19, y: 65 },
-          { id: 'load_neu', label: 'LOAD Neutral (Silver)', type: 'silver', side: 'back', x: 81, y: 65 },
-          { id: 'ground',   label: 'Green Ground Screw',    type: 'green',  side: 'back', x: 70, y: 83 }
-        ]
-      },
-      switch1: {
-        name: 'Single-Pole Switch',
-        frontImg: './images/Switch Front.png',
-        backImg: './images/Switch Back.png',
-        terminals: [
-          { id: 'brass_top', label: 'Top Brass Screw',    type: 'brass', side: 'back', x: 80, y: 36 },
-          { id: 'brass_bot', label: 'Bottom Brass Screw', type: 'brass', side: 'back', x: 80, y: 62 },
-          { id: 'ground',    label: 'Green Ground Screw', type: 'green', side: 'back', x: 22, y: 78 }
-        ]
-      },
-      switch3: {
-        name: '3-Way Switch',
-        frontImg: './images/3 way switch.png',
-        backImg: './images/3 way switch Back.png',
-        terminals: [
-          { id: 'trav_1', label: 'Brass Traveler 1',   type: 'brass', side: 'back', x: 20, y: 36 },
-          { id: 'trav_2', label: 'Brass Traveler 2',   type: 'brass', side: 'back', x: 80, y: 36 },
-          { id: 'common', label: 'Black Common Screw', type: 'black', side: 'back', x: 20, y: 64 },
-          { id: 'ground', label: 'Green Ground Screw', type: 'green', side: 'back', x: 78, y: 78 }
-        ]
-      },
-      switch4: {
-        name: '4-Way Switch',
-        frontImg: './images/4 way switch.png',
-        backImg: './images/4 way switch Back.png',
-        terminals: [
-          { id: 'in_1',   label: 'Top Left Dark (In 1)',     type: 'black', side: 'back', x: 20, y: 34 },
-          { id: 'in_2',   label: 'Top Right Dark (In 2)',    type: 'black', side: 'back', x: 80, y: 34 },
-          { id: 'out_1',  label: 'Bottom Left Brass (Out 1)',type: 'brass', side: 'back', x: 20, y: 62 },
-          { id: 'out_2',  label: 'Bottom Right Brass (Out 2)',type:'brass', side: 'back', x: 80, y: 62 },
-          { id: 'ground', label: 'Green Ground Screw',       type: 'green', side: 'back', x: 22, y: 80 }
-        ]
-      },
-      light: {
-        name: 'Porcelain Lampholder',
-        frontImg: './images/Lampholder.jpg',
-        backImg: './images/Lampholder Back.jpg',
-        terminals: [
-          { id: 'brass',  label: 'Brass Screw (Hot)',      type: 'brass',  side: 'back', x: 50, y: 33 },
-          { id: 'silver', label: 'Silver Screw (Neutral)', type: 'silver', side: 'back', x: 55, y: 65 },
-          { id: 'ground', label: 'Green Ground Screw',     type: 'green',  side: 'back', x: 24, y: 50 }
-        ]
+      {
+        "id": "ground",
+        "label": "G Ground Bus",
+        "type": "green",
+        "side": "back",
+        "x": 74,
+        "y": 66
       }
-    };
+    ]
+  },
+  "outlet": {
+    "name": "Duplex Outlet",
+    "frontImg": "./images/Outlet.png",
+    "backImg": "./images/Outlet Front-Rev.jpg",
+    "terminals": [
+      {
+        "id": "brass_top",
+        "label": "Top Brass (Hot)",
+        "type": "brass",
+        "side": "back",
+        "x": 15,
+        "y": 39
+      },
+      {
+        "id": "brass_bot",
+        "label": "Bottom Brass (Hot)",
+        "type": "brass",
+        "side": "back",
+        "x": 12,
+        "y": 54
+      },
+      {
+        "id": "silver_top",
+        "label": "Top Silver (Neutral)",
+        "type": "silver",
+        "side": "back",
+        "x": 87,
+        "y": 39
+      },
+      {
+        "id": "silver_bot",
+        "label": "Bottom Silver (Neutral)",
+        "type": "silver",
+        "side": "back",
+        "x": 82,
+        "y": 55
+      },
+      {
+        "id": "ground",
+        "label": "Green Ground Screw",
+        "type": "green",
+        "side": "back",
+        "x": 89,
+        "y": 79
+      }
+    ]
+  },
+  "gfci": {
+    "name": "GFCI Outlet",
+    "frontImg": "./images/GFCI Front.png",
+    "backImg": "./images/GFCI Back.png",
+    "terminals": [
+      {
+        "id": "line_hot",
+        "label": "LINE Hot (Brass)",
+        "type": "brass",
+        "side": "back",
+        "x": 14,
+        "y": 40
+      },
+      {
+        "id": "line_neu",
+        "label": "LINE Neutral (Silver)",
+        "type": "silver",
+        "side": "back",
+        "x": 89,
+        "y": 39
+      },
+      {
+        "id": "load_hot",
+        "label": "LOAD Hot (Brass)",
+        "type": "brass",
+        "side": "back",
+        "x": 12,
+        "y": 68
+      },
+      {
+        "id": "load_neu",
+        "label": "LOAD Neutral (Silver)",
+        "type": "silver",
+        "side": "back",
+        "x": 90,
+        "y": 67
+      },
+      {
+        "id": "ground",
+        "label": "Green Ground Screw",
+        "type": "green",
+        "side": "back",
+        "x": 68,
+        "y": 85
+      }
+    ]
+  },
+  "switch1": {
+    "name": "Single-Pole Switch",
+    "frontImg": "./images/Switch Front.png",
+    "backImg": "./images/Switch Back.png",
+    "terminals": [
+      {
+        "id": "brass_top",
+        "label": "Top Brass Screw",
+        "type": "brass",
+        "side": "back",
+        "x": 79,
+        "y": 34
+      },
+      {
+        "id": "brass_bot",
+        "label": "Bottom Brass Screw",
+        "type": "brass",
+        "side": "back",
+        "x": 79,
+        "y": 64
+      },
+      {
+        "id": "ground",
+        "label": "Green Ground Screw",
+        "type": "green",
+        "side": "back",
+        "x": 22,
+        "y": 78
+      }
+    ]
+  },
+  "switch3": {
+    "name": "3-Way Switch",
+    "frontImg": "./images/3 way switch.png",
+    "backImg": "./images/3 way switch Back.png",
+    "terminals": [
+      {
+        "id": "trav_1",
+        "label": "Brass Traveler 1",
+        "type": "brass",
+        "side": "back",
+        "x": 15,
+        "y": 36
+      },
+      {
+        "id": "trav_2",
+        "label": "Brass Traveler 2",
+        "type": "brass",
+        "side": "back",
+        "x": 88,
+        "y": 36
+      },
+      {
+        "id": "common",
+        "label": "Black Common Screw",
+        "type": "black",
+        "side": "back",
+        "x": 14,
+        "y": 65
+      },
+      {
+        "id": "ground",
+        "label": "Green Ground Screw",
+        "type": "green",
+        "side": "back",
+        "x": 85,
+        "y": 80
+      }
+    ]
+  },
+  "switch4": {
+    "name": "4-Way Switch",
+    "frontImg": "./images/4 way switch.png",
+    "backImg": "./images/4 way switch Back.png",
+    "terminals": [
+      {
+        "id": "in_1",
+        "label": "Top Left Dark (In 1)",
+        "type": "black",
+        "side": "back",
+        "x": 9,
+        "y": 72
+      },
+      {
+        "id": "in_2",
+        "label": "Top Right Dark (In 2)",
+        "type": "black",
+        "side": "back",
+        "x": 90,
+        "y": 72
+      },
+      {
+        "id": "out_1",
+        "label": "Bottom Left Brass (Out 1)",
+        "type": "brass",
+        "side": "back",
+        "x": 8,
+        "y": 22
+      },
+      {
+        "id": "out_2",
+        "label": "Bottom Right Brass (Out 2)",
+        "type": "brass",
+        "side": "back",
+        "x": 88,
+        "y": 21
+      },
+      {
+        "id": "ground",
+        "label": "Green Ground Screw",
+        "type": "green",
+        "side": "back",
+        "x": 88,
+        "y": 91
+      }
+    ]
+  },
+  "light": {
+    "name": "Porcelain Lampholder",
+    "frontImg": "./images/Lampholder.jpg",
+    "backImg": "./images/Lampholder Back.jpg",
+    "terminals": [
+      {
+        "id": "brass",
+        "label": "Brass Screw (Hot)",
+        "type": "brass",
+        "side": "back",
+        "x": 48,
+        "y": 30
+      },
+      {
+        "id": "silver",
+        "label": "Silver Screw (Neutral)",
+        "type": "silver",
+        "side": "back",
+        "x": 53,
+        "y": 58
+      },
+      {
+        "id": "ground",
+        "label": "Green Ground Screw",
+        "type": "green",
+        "side": "back",
+        "x": 21,
+        "y": 43
+      }
+    ]
+  }
+};
     // __CALIBRATION_DATA_END__
 
     let DEVICE_CONFIG = JSON.parse(JSON.stringify(DEFAULT_DEVICE_CONFIG));
@@ -1984,5 +2251,5 @@
       loadLab('lab1');
     };
   </script>
-</body>
-</html>
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration><grammarly-assistant-notch-view role="presentation" data-grammarly-ignore-keyboard-events="true" data-grammarly-notch-instance-id="check:2bf18d53-8aa9-4633-a89a-5c367f03aa4a" data-grammarly-shadow-root="true" style="visibility: visible !important; --rem: 16;" class="gr_no_print"></grammarly-assistant-notch-view></html>
