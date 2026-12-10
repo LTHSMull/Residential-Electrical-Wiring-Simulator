@@ -251,6 +251,9 @@
             <option value="lab4">Lab 4: GFCI Receptacle (LINE &amp; Downstream LOAD)</option>
             <option value="lab5">Lab 5: 3-Way Switch Circuit</option>
             <option value="lab6">Lab 6: 4-Way Switch Circuit</option>
+            <option value="lab6">Lab 6: 4-Way Switch Circuit</option>
+            <option value="lab7">Lab 7: Split-Wired (Half-Hot) Outlet</option>
+            <option value="lab8">Lab 8: GFCI Feeding Split-Wired Outlet + Switch</option>
             <option value="sandbox">Sandbox Mode (All Devices)</option>
           </select>
         </div>
@@ -700,6 +703,25 @@
           { id: 'light_1',   type: 'light',   label: 'Ceiling Light' }
         ]
       },
+      lab7: {
+        title: 'Lab 7: Split-Wired (Half-Hot) Outlet',
+        objective: 'Break the brass (hot) connecting tab on the Duplex Outlet so one receptacle stays constantly energized while the Single-Pole Switch controls the other half.',
+        devices: [
+          { id: 'breaker_1', type: 'breaker', label: '15A Breaker Panel' },
+          { id: 'sw1_1', type: 'switch1', label: '1-Pole Switch' },
+          { id: 'outlet_1', type: 'outlet', label: 'Split-Wired Outlet' }
+        ]
+      },
+      lab8: {
+        title: 'Lab 8: GFCI Feeding Split-Wired Outlet + Switch',
+        objective: 'Feed incoming 120V power into the GFCI LINE terminals, then feed both the constant half and the switched half of the downstream Split-Wired Outlet from the GFCI LOAD terminals for full ground-fault protection.',
+        devices: [
+          { id: 'breaker_1', type: 'breaker', label: '15A Breaker Panel' },
+          { id: 'gfci_1', type: 'gfci', label: 'GFCI Receptacle' },
+          { id: 'sw1_1', type: 'switch1', label: '1-Pole Switch' },
+          { id: 'outlet_1', type: 'outlet', label: 'Split-Wired Outlet' }
+        ]
+      },
       sandbox: {
         title: 'Sandbox Mode (All Devices)',
         objective: 'Add any combination of outlets, GFCIs, switches, and lights to design, test, or troubleshoot custom residential circuits.',
@@ -781,6 +803,7 @@
       gfciTripped: {},
       outletTabs: {},
       testerCompId: null,
+      testerSlot: 'top',
       inspectorCompId: null,
       inspectorSide: 'back',
       inspectorZoom: 'fit',
@@ -791,6 +814,7 @@
         litLights: {},
         lightPolarityOk: {},
         outletResults: {},
+        outletHalfResults: {},
         gfciStatus: {}
       }
     };
@@ -1045,6 +1069,7 @@
       state.wires = [];
       state.pendingWire = null;
       state.testerCompId = null;
+      state.testerSlot = 'top';
 
       state.components.forEach(c => {
         if (c.type === 'switch1' || c.type === 'switch3' || c.type === 'switch4') {
@@ -1127,238 +1152,378 @@
       return violations;
     }
 
-    function buildCircuitGraph(gfciTripStates) {
-      const adj = {};
-      const ensureNode = (n) => { if (!adj[n]) adj[n] = new Set(); };
-      const connect = (a, b) => {
-        ensureNode(a);
-        ensureNode(b);
-        adj[a].add(b);
-        adj[b].add(a);
-      };
+function buildCircuitGraph(gfciTripStates, switchStatesOverride) {
+  const swStates = switchStatesOverride || state.switchStates;
+  const adj = {};
+  const ensureNode = (n) => { if (!adj[n]) adj[n] = new Set(); };
+  const connect = (a, b) => {
+    ensureNode(a);
+    ensureNode(b);
+    adj[a].add(b);
+    adj[b].add(a);
+  };
 
-      state.wires.forEach(w => {
-        connect(`${w.fromComp}:${w.fromTerm}`, `${w.toComp}:${w.toTerm}`);
-      });
+  state.wires.forEach(w => {
+    connect(`${w.fromComp}:${w.fromTerm}`, `${w.toComp}:${w.toTerm}`);
+  });
 
-      state.components.forEach(c => {
-        if (c.type === 'outlet') {
-          const tabs = state.outletTabs[c.id] || { hotIntact: true, neuIntact: true };
-          if (tabs.hotIntact) connect(`${c.id}:brass_top`, `${c.id}:brass_bot`);
-          if (tabs.neuIntact) connect(`${c.id}:silver_top`, `${c.id}:silver_bot`);
-        } else if (c.type === 'switch1') {
-          if (state.switchStates[c.id]) {
-            connect(`${c.id}:brass_top`, `${c.id}:brass_bot`);
-          }
-        } else if (c.type === 'switch3') {
-          const activeTrav = state.switchStates[c.id] ? 'trav2' : 'trav1';
-          connect(`${c.id}:common`, `${c.id}:${activeTrav}`);
-        } else if (c.type === 'switch4') {
-          if (!state.switchStates[c.id]) {
-            connect(`${c.id}:in1`, `${c.id}:out1`);
-            connect(`${c.id}:in2`, `${c.id}:out2`);
-          } else {
-            connect(`${c.id}:in1`, `${c.id}:out2`);
-            connect(`${c.id}:in2`, `${c.id}:out1`);
-          }
-        } else if (c.type === 'gfci') {
-          if (!gfciTripStates[c.id]) {
-            connect(`${c.id}:line_hot`, `${c.id}:load_hot`);
-            connect(`${c.id}:line_neu`, `${c.id}:load_neu`);
-          }
-        }
-      });
-
-      return adj;
+  state.components.forEach(c => {
+    if (c.type === 'outlet') {
+      const tabs = state.outletTabs[c.id] || { hotIntact: true, neuIntact: true };
+      if (tabs.hotIntact) connect(`${c.id}:brass_top`, `${c.id}:brass_bot`);
+      if (tabs.neuIntact) connect(`${c.id}:silver_top`, `${c.id}:silver_bot`);
+    } else if (c.type === 'switch1') {
+      if (swStates[c.id]) {
+        connect(`${c.id}:brass_top`, `${c.id}:brass_bot`);
+      }
+    } else if (c.type === 'switch3') {
+      const activeTrav = swStates[c.id] ? 'trav2' : 'trav1';
+      connect(`${c.id}:common`, `${c.id}:${activeTrav}`);
+    } else if (c.type === 'switch4') {
+      if (!swStates[c.id]) {
+        connect(`${c.id}:in1`, `${c.id}:out1`);
+        connect(`${c.id}:in2`, `${c.id}:out2`);
+      } else {
+        connect(`${c.id}:in1`, `${c.id}:out2`);
+        connect(`${c.id}:in2`, `${c.id}:out1`);
+      }
+    } else if (c.type === 'gfci') {
+      if (!gfciTripStates[c.id]) {
+        connect(`${c.id}:line_hot`, `${c.id}:load_hot`);
+        connect(`${c.id}:line_neu`, `${c.id}:load_neu`);
+      }
     }
+  });
 
-    function getReachableNodes(adj, startNodes) {
-      const visited = new Set();
-      const queue = [];
-      startNodes.forEach(n => {
-        visited.add(n);
-        if (adj[n]) queue.push(n);
-      });
-      while (queue.length > 0) {
-        const curr = queue.shift();
-        const neighbors = adj[curr];
-        if (!neighbors) continue;
-        neighbors.forEach(nxt => {
-          if (!visited.has(nxt)) {
-            visited.add(nxt);
-            queue.push(nxt);
-          }
-        });
-      }
-      return visited;
-    }
+  return adj;
+}
 
-    function evaluateOutletTester(comp, hotSet, neuSet, gndSet, colorViolations) {
-      let bHot = false, bNeu = false;
-      let sHot = false, sNeu = false;
-      let gHot = false, gGnd = false;
+function getReachableNodes(adj, startNodes) {
+  const visited = new Set();
+  const queue = [];
+  startNodes.forEach(n => {
+    visited.add(n);
+    if (adj[n]) queue.push(n);
+  });
+  while (queue.length > 0) {
+    const curr = queue.shift();
+    const neighbors = adj[curr];
+    if (!neighbors) continue;
+    neighbors.forEach(nxt => {
+      if (!visited.has(nxt)) {
+        visited.add(nxt);
+        queue.push(nxt);
+      }
+    });
+  }
+  return visited;
+}
 
-      if (comp.type === 'outlet') {
-        const bNodes = [`${comp.id}:brass_top`, `${comp.id}:brass_bot`];
-        const sNodes = [`${comp.id}:silver_top`, `${comp.id}:silver_bot`];
-        const gNode = `${comp.id}:ground`;
-        bHot = bNodes.some(n => hotSet.has(n));
-        bNeu = bNodes.some(n => neuSet.has(n));
-        sHot = sNodes.some(n => hotSet.has(n));
-        sNeu = sNodes.some(n => neuSet.has(n));
-        gHot = hotSet.has(gNode);
-        gGnd = gndSet.has(gNode);
-      } else if (comp.type === 'gfci') {
-        const bNode = `${comp.id}:line_hot`;
-        const sNode = `${comp.id}:line_neu`;
-        const gNode = `${comp.id}:ground`;
-        bHot = hotSet.has(bNode);
-        bNeu = neuSet.has(bNode);
-        sHot = hotSet.has(sNode);
-        sNeu = neuSet.has(sNode);
-        gHot = hotSet.has(gNode);
-        gGnd = gndSet.has(gNode);
-      }
+function evaluateOutletHalf(comp, slot, hotSet, neuSet, gndSet, colorViolations) {
+  let bHot = false, bNeu = false;
+  let sHot = false, sNeu = false;
+  let gHot = false, gGnd = false;
 
-      if (gHot) {
-        return {
-          code: 'HOT_ON_GROUND',
-          label: 'DANGER: HOT ON GROUND',
-          detail: '120V Hot is connected directly to the Equipment Ground screw!',
-          leds: [1, 0, 1]
-        };
-      }
-      if (sHot && bNeu) {
-        return {
-          code: 'REVERSED_POLARITY',
-          label: 'HOT / NEUTRAL REVERSED',
-          detail: 'Reversed polarity detected: Hot (120V) is on Silver Neutral and Neutral is on Brass Hot.',
-          leds: [1, 0, 1]
-        };
-      }
-      if (sHot && !bHot) {
-        return {
-          code: 'REVERSED_HOT_OPEN_NEU',
-          label: 'HOT / NEUTRAL REVERSED',
-          detail: 'Hot (120V) is landed on the Silver Neutral terminal instead of Brass.',
-          leds: [1, 0, 1]
-        };
-      }
-      if (!bHot && !sHot) {
-        if (colorViolations.length > 0) {
-          return {
-            code: 'OPEN_HOT_COLOR',
-            label: 'OPEN HOT + NEC COLOR FAULT',
-            detail: `No 120V Hot on Brass terminal, AND wire color violates NEC: ${colorViolations[0].message}`,
-            leds: [0, 0, 1]
-          };
-        }
-        return {
-          code: 'OPEN_HOT',
-          label: 'OPEN HOT (NO 120V)',
-          detail: 'No 120V Hot voltage reaching the Brass terminal.',
-          leds: [0, 0, 0]
-        };
-      }
-      if (bHot && !sNeu) {
-        return {
-          code: 'OPEN_NEUTRAL',
-          label: 'OPEN NEUTRAL',
-          detail: '120V Hot is present on Brass, but Neutral return path on Silver is open.',
-          leds: [1, 0, 0]
-        };
-      }
-      if (bHot && sNeu && !gGnd) {
-        if (colorViolations.length > 0) {
-          return {
-            code: 'OPEN_GROUND_AND_COLOR',
-            label: 'OPEN GROUND + NEC COLOR FAULT',
-            detail: `Equipment Ground is missing AND wire color violates NEC: ${colorViolations[0].message}`,
-            leds: [0, 1, 1]
-          };
-        }
-        return {
-          code: 'OPEN_GROUND',
-          label: 'OPEN GROUND',
-          detail: 'Hot on Brass and Neutral on Silver OK, but Equipment Ground is missing.',
-          leds: [0, 1, 0]
-        };
-      }
-      if (bHot && sNeu && gGnd) {
-        if (colorViolations.length > 0) {
-          const extraCount = colorViolations.length > 1 ? ` (+${colorViolations.length - 1} more wire-color fault${colorViolations.length > 2 ? 's' : ''})` : '';
-          return {
-            code: 'NEC_COLOR_VIOLATION',
-            label: 'NEC WIRE-COLOR VIOLATION',
-            detail: `Circuit is energized, but wire color violates NEC terminal rules: ${colorViolations[0].message}${extraCount}`,
-            leds: [0, 0, 1]
-          };
-        }
-        return {
-          code: 'CORRECT',
-          label: 'CORRECT WIRING',
-          detail: 'Brass = Hot, Silver = Neutral, Green = Ground, and all wire colors comply with NEC.',
-          leds: [1, 1, 0]
-        };
-      }
+  if (comp.type === 'outlet') {
+    const suffix = slot === 'bottom' ? 'bot' : 'top';
+    const bNode = `${comp.id}:brass_${suffix}`;
+    const sNode = `${comp.id}:silver_${suffix}`;
+    const gNode = `${comp.id}:ground`;
+    bHot = hotSet.has(bNode);
+    bNeu = neuSet.has(bNode);
+    sHot = hotSet.has(sNode);
+    sNeu = neuSet.has(sNode);
+    gHot = hotSet.has(gNode);
+    gGnd = gndSet.has(gNode);
+  } else if (comp.type === 'gfci') {
+    const bNode = `${comp.id}:line_hot`;
+    const sNode = `${comp.id}:line_neu`;
+    const gNode = `${comp.id}:ground`;
+    bHot = hotSet.has(bNode);
+    bNeu = neuSet.has(bNode);
+    sHot = hotSet.has(sNode);
+    sNeu = neuSet.has(sNode);
+    gHot = hotSet.has(gNode);
+    gGnd = gndSet.has(gNode);
+  }
+
+  if (gHot) {
+    return {
+      code: 'HOT_ON_GROUND',
+      label: 'DANGER: HOT ON GROUND',
+      detail: '120V Hot is connected directly to the Equipment Ground screw!',
+      leds: [1, 0, 1]
+    };
+  }
+  if (sHot && bNeu) {
+    return {
+      code: 'REVERSED_POLARITY',
+      label: 'HOT / NEUTRAL REVERSED',
+      detail: 'Reversed polarity detected: Hot (120V) is on Silver Neutral and Neutral is on Brass Hot.',
+      leds: [1, 0, 1]
+    };
+  }
+  if (sHot && !bHot) {
+    return {
+      code: 'REVERSED_HOT_OPEN_NEU',
+      label: 'HOT / NEUTRAL REVERSED',
+      detail: 'Hot (120V) is landed on the Silver Neutral terminal instead of Brass.',
+      leds: [1, 0, 1]
+    };
+  }
+  if (!bHot && !sHot) {
+    if (colorViolations.length > 0) {
       return {
-        code: 'MISWIRED',
-        label: 'MISWIRED / FAULT',
-        detail: 'Check Hot, Neutral, and Ground connections.',
+        code: 'OPEN_HOT_COLOR',
+        label: 'OPEN HOT + NEC COLOR FAULT',
+        detail: `No 120V Hot on Brass terminal, AND wire color violates NEC: ${colorViolations[0].message}`,
         leds: [0, 0, 1]
       };
     }
-
-    function runSimulationAndUpdateUI() {
-      const colorViolations = auditAllWireColors();
-      const result = {
-        shortCircuit: false,
-        colorViolations,
-        litLights: {},
-        lightPolarityOk: {},
-        outletResults: {},
-        gfciStatus: {}
+    return {
+      code: 'OPEN_HOT',
+      label: 'OPEN HOT (NO 120V)',
+      detail: 'No 120V Hot voltage reaching the Brass terminal.',
+      leds: [0, 0, 0]
+    };
+  }
+  if (bHot && !sNeu) {
+    return {
+      code: 'OPEN_NEUTRAL',
+      label: 'OPEN NEUTRAL',
+      detail: '120V Hot is present on Brass, but Neutral return path on Silver is open.',
+      leds: [1, 0, 0]
+    };
+  }
+  if (bHot && sNeu && !gGnd) {
+    if (colorViolations.length > 0) {
+      return {
+        code: 'OPEN_GROUND_AND_COLOR',
+        label: 'OPEN GROUND + NEC COLOR FAULT',
+        detail: `Equipment Ground is missing AND wire color violates NEC: ${colorViolations[0].message}`,
+        leds: [0, 1, 1]
       };
+    }
+    return {
+      code: 'OPEN_GROUND',
+      label: 'OPEN GROUND',
+      detail: 'Hot on Brass and Neutral on Silver OK, but Equipment Ground is missing.',
+      leds: [0, 1, 0]
+    };
+  }
+  if (bHot && sNeu && gGnd) {
+    if (colorViolations.length > 0) {
+      const extraCount = colorViolations.length > 1
+        ? ` (+${colorViolations.length - 1} more wire-color fault${colorViolations.length > 2 ? 's' : ''})`
+        : '';
+      return {
+        code: 'NEC_COLOR_VIOLATION',
+        label: 'NEC WIRE-COLOR VIOLATION',
+        detail: `Circuit is energized, but wire color violates NEC terminal rules: ${colorViolations[0].message}${extraCount}`,
+        leds: [0, 0, 1]
+      };
+    }
+    return {
+      code: 'CORRECT',
+      label: 'CORRECT WIRING',
+      detail: 'Brass = Hot, Silver = Neutral, Green = Ground, and all wire colors comply with NEC.',
+      leds: [1, 1, 0]
+    };
+  }
 
-      const isPowerOn = state.breakerState === 'ON';
-      const gfciTripStates = { ...state.gfciTripped };
+  return {
+    code: 'MISWIRED',
+    label: 'MISWIRED / FAULT',
+    detail: 'Check Hot, Neutral, and Ground connections.',
+    leds: [0, 0, 1]
+  };
+}
 
-      if (!isPowerOn) {
-        const isTripped = state.breakerState === 'TRIPPED';
-        state.components.forEach(c => {
-          if (c.type === 'light') result.litLights[c.id] = false;
-          if (c.type === 'outlet' || c.type === 'gfci') {
-            if (isTripped) {
-              result.outletResults[c.id] = {
-                code: 'BREAKER_TRIPPED',
-                label: 'NO POWER — BREAKER TRIPPED',
-                detail: 'Dead short tripped the 15A breaker (Hot-to-Neutral or Hot-to-Ground fault). Fix wiring and reset breaker.',
-                leds: [0, 0, 0]
-              };
-            } else if (colorViolations.length > 0) {
-              result.outletResults[c.id] = {
-                code: 'OPEN_HOT_WITH_VIOLATION',
-                label: 'BREAKER OFF (NEC WIRE FAULT)',
-                detail: `Breaker is OFF, and ${colorViolations.length} NEC wire-color mistake(s) detected: ${colorViolations[0].message}`,
-                leds: [0, 0, 0]
-              };
-            } else {
-              result.outletResults[c.id] = {
-                code: 'OPEN_HOT',
-                label: 'NO POWER / BREAKER OFF',
-                detail: 'Flip the 15A Breaker ON to energize the circuit and test polarity.',
-                leds: [0, 0, 0]
-              };
-            }
-          }
-          if (c.type === 'gfci') {
-            result.gfciStatus[c.id] = { powered: false, tripped: !!gfciTripStates[c.id], miswiredLineLoad: false };
-          }
-        });
-        state.simResult = result;
-        updateAllVisualIndicators();
-        return result;
+function evaluateOutletTester(comp, hotSet, neuSet, gndSet, colorViolations, slot = 'top') {
+  return evaluateOutletHalf(comp, slot, hotSet, neuSet, gndSet, colorViolations);
+}
+
+// Pure multi-state snapshot solver (used by both live UI and Check Work grading)
+function simulateCircuitSnapshot(switchStatesOverride, gfciTripStatesOverride, colorViolationsOverride) {
+  const colorViolations = colorViolationsOverride || auditAllWireColors();
+  const swStates = switchStatesOverride || state.switchStates;
+  const requestedTrips = gfciTripStatesOverride || state.gfciTripped;
+
+  const result = {
+    shortCircuit: false,
+    colorViolations,
+    litLights: {},
+    lightPolarityOk: {},
+    outletResults: {},
+    outletHalfResults: {},
+    gfciStatus: {},
+    hotSet: new Set(),
+    neuSet: new Set(),
+    gndSet: new Set()
+  };
+
+  const hotStarts = state.components.filter(c => c.type === 'breaker').map(c => `${c.id}:hot_out`);
+  const neuStarts = state.components.filter(c => c.type === 'breaker').map(c => `${c.id}:neu_bar`);
+  const gndStarts = state.components.filter(c => c.type === 'breaker').map(c => `${c.id}:gnd_bar`);
+
+  // Step 1: Detect GFCI LINE/LOAD reversal with internal GFCI relays open
+  const allGfcisOpen = {};
+  state.components.filter(c => c.type === 'gfci').forEach(g => { allGfcisOpen[g.id] = true; });
+  const preAdj = buildCircuitGraph(allGfcisOpen, swStates);
+  const preHotSet = getReachableNodes(preAdj, hotStarts);
+
+  const effectiveTrips = { ...requestedTrips };
+  const miswiredGfciMap = {};
+  state.components.filter(c => c.type === 'gfci').forEach(g => {
+    const preLineHot = preHotSet.has(`${g.id}:line_hot`);
+    const preLoadHot = preHotSet.has(`${g.id}:load_hot`);
+    if (preLoadHot && !preLineHot) {
+      miswiredGfciMap[g.id] = true;
+      effectiveTrips[g.id] = true; // Reversed GFCI cannot pass power to downstream
+    }
+  });
+
+  // Step 2: Solve energized graph
+  const adj = buildCircuitGraph(effectiveTrips, swStates);
+  const hotSet = getReachableNodes(adj, hotStarts);
+  const neuSet = getReachableNodes(adj, neuStarts);
+  const gndSet = getReachableNodes(adj, gndStarts);
+  result.hotSet = hotSet;
+  result.neuSet = neuSet;
+  result.gndSet = gndSet;
+
+  let hasDeadShort = false;
+  hotSet.forEach(node => {
+    if (neuSet.has(node) || gndSet.has(node)) {
+      hasDeadShort = true;
+    }
+  });
+  if (hasDeadShort) {
+    result.shortCircuit = true;
+    return result;
+  }
+
+  // Step 3: Evaluate lights
+  state.components.filter(c => c.type === 'light').forEach(lt => {
+    const bNode = `${lt.id}:brass`;
+    const sNode = `${lt.id}:silver`;
+    const gNode = `${lt.id}:ground`;
+    const bHot = hotSet.has(bNode);
+    const sNeu = neuSet.has(sNode);
+    const bNeu = neuSet.has(bNode);
+    const sHot = hotSet.has(sNode);
+    const gOk = gndSet.has(gNode);
+    const isLit = (bHot && sNeu) || (sHot && bNeu);
+    result.litLights[lt.id] = isLit;
+    result.lightPolarityOk[lt.id] = bHot && sNeu && gOk && colorViolations.length === 0;
+  });
+
+  // Step 4: Evaluate GFCIs and Duplex Outlets (both Upper and Lower receptacles)
+  state.components.forEach(c => {
+    if (c.type === 'gfci') {
+      const lineHot = hotSet.has(`${c.id}:line_hot`);
+      const lineNeu = neuSet.has(`${c.id}:line_neu`);
+      if (miswiredGfciMap[c.id]) {
+        result.gfciStatus[c.id] = { powered: false, tripped: true, miswiredLineLoad: true };
+        result.outletResults[c.id] = {
+          code: 'GFCI_LINE_LOAD_REVERSED',
+          label: 'GFCI MISWIRED (LINE / LOAD REVERSED)',
+          detail: 'Incoming power was wired to LOAD instead of LINE. GFCI cannot reset or protect downstream loads.',
+          leds: [0, 0, 1]
+        };
+      } else {
+        const isTripped = !!requestedTrips[c.id];
+        const isPowered = lineHot && lineNeu && !isTripped;
+        result.gfciStatus[c.id] = { powered: isPowered, tripped: isTripped, miswiredLineLoad: false };
+        if (isTripped) {
+          result.outletResults[c.id] = {
+            code: 'GFCI_TRIPPED',
+            label: 'GFCI TRIPPED (NO OUTPUT)',
+            detail: 'GFCI is tripped. Press RESET on the GFCI face to restore power.',
+            leds: [0, 0, 0]
+          };
+        } else {
+          result.outletResults[c.id] = evaluateOutletHalf(c, 'top', hotSet, neuSet, gndSet, colorViolations);
+        }
       }
+    } else if (c.type === 'outlet') {
+      const topRes = evaluateOutletHalf(c, 'top', hotSet, neuSet, gndSet, colorViolations);
+      const botRes = evaluateOutletHalf(c, 'bottom', hotSet, neuSet, gndSet, colorViolations);
+      result.outletHalfResults[c.id] = { top: topRes, bottom: botRes };
+      result.outletResults[c.id] = topRes;
+    }
+  });
+
+  return result;
+}
+
+function runSimulationAndUpdateUI() {
+  const colorViolations = auditAllWireColors();
+  const isPowerOn = state.breakerState === 'ON';
+  const gfciTripStates = { ...state.gfciTripped };
+
+  if (!isPowerOn) {
+    const result = {
+      shortCircuit: false,
+      colorViolations,
+      litLights: {},
+      lightPolarityOk: {},
+      outletResults: {},
+      outletHalfResults: {},
+      gfciStatus: {}
+    };
+    const isTripped = state.breakerState === 'TRIPPED';
+    state.components.forEach(c => {
+      if (c.type === 'light') result.litLights[c.id] = false;
+      if (c.type === 'outlet' || c.type === 'gfci') {
+        let offRes;
+        if (isTripped) {
+          offRes = {
+            code: 'BREAKER_TRIPPED',
+            label: 'NO POWER — BREAKER TRIPPED',
+            detail: 'Dead short tripped the 15A breaker (Hot-to-Neutral or Hot-to-Ground fault). Fix wiring and reset breaker.',
+            leds: [0, 0, 0]
+          };
+        } else if (colorViolations.length > 0) {
+          offRes = {
+            code: 'OPEN_HOT_WITH_VIOLATION',
+            label: 'BREAKER OFF (NEC WIRE FAULT)',
+            detail: `Breaker is OFF, and ${colorViolations.length} NEC wire-color mistake(s) detected: ${colorViolations[0].message}`,
+            leds: [0, 0, 0]
+          };
+        } else {
+          offRes = {
+            code: 'OPEN_HOT',
+            label: 'NO POWER / BREAKER OFF',
+            detail: 'Flip the 15A Breaker ON to energize the circuit and test polarity.',
+            leds: [0, 0, 0]
+          };
+        }
+        result.outletResults[c.id] = offRes;
+        if (c.type === 'outlet') {
+          result.outletHalfResults[c.id] = { top: offRes, bottom: offRes };
+        }
+      }
+      if (c.type === 'gfci') {
+        result.gfciStatus[c.id] = { powered: false, tripped: !!gfciTripStates[c.id], miswiredLineLoad: false };
+      }
+    });
+    state.simResult = result;
+    updateAllVisualIndicators();
+    return result;
+  }
+
+  const snap = simulateCircuitSnapshot(state.switchStates, gfciTripStates, colorViolations);
+  if (snap.shortCircuit) {
+    state.breakerState = 'TRIPPED';
+    showToast('⚡ BREAKER TRIPPED! Dead short detected between Hot and Neutral/Ground.', 'error');
+    return runSimulationAndUpdateUI();
+  }
+
+  state.simResult = snap;
+  updateAllVisualIndicators();
+  return snap;
+}
 
       const adj = buildCircuitGraph(gfciTripStates);
       const hotStarts = state.components.filter(c => c.type === 'breaker').map(c => `${c.id}:hot_out`);
@@ -1455,7 +1620,15 @@
       const detailEl = document.getElementById('diagTesterDetail');
 
       const testerComp = state.components.find(c => c.id === state.testerCompId);
-      const tRes = testerComp ? state.simResult.outletResults[testerComp.id] : null;
+      const testerTabs = testerComp?.type === 'outlet'
+          ? (state.outletTabs[testerComp.id] || { hotIntact: true, neuIntact: true })
+          : null;
+      const isSplitOutlet = !!(testerTabs && (!testerTabs.hotIntact || !testerTabs.neuIntact));
+      const tRes = testerComp
+          ? (testerComp.type === 'outlet'
+              ? (state.simResult.outletHalfResults?.[testerComp.id]?.[state.testerSlot] || state.simResult.outletResults[testerComp.id])
+              : state.simResult.outletResults[testerComp.id])
+          : null;
 
       if (!testerComp || !tRes) {
         targetEl.textContent = 'Plug-in Outlet Tester (Not Attached)';
@@ -1466,7 +1639,9 @@
         led2.className = 'w-4 h-4 rounded-full bg-slate-700 border border-slate-500';
         led3.className = 'w-4 h-4 rounded-full bg-slate-700 border border-slate-500';
       } else {
-        targetEl.textContent = `Plugged Into: ${testerComp.label}`;
+        targetEl.textContent = isSplitOutlet
+      ? `Plugged Into: ${testerComp.label} (${state.testerSlot === 'bottom' ? 'Lower' : 'Upper'} Receptacle)`
+      : `Plugged Into: ${testerComp.label}`;
         labelEl.textContent = tRes.label;
         detailEl.textContent = tRes.detail;
 
@@ -1563,46 +1738,38 @@
             : `<div class="wall-box-media ${comp.type === 'light' && isLit ? 'bulb-glow' : ''}">${fallbackSvg}</div>`;
 
           let actionControlsHtml = '';
-          if (comp.type === 'outlet') {
-            const isTesterHere = state.testerCompId === comp.id;
-            actionControlsHtml = `
-              <button data-plug-tester="${comp.id}" class="mt-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold border shadow transition cursor-pointer flex items-center gap-1 ${
-                isTesterHere ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400'
+         if (comp.type === 'outlet') {
+        const tabs = state.outletTabs[comp.id] || { hotIntact: true, neuIntact: true };
+        const isSplit = !tabs.hotIntact || !tabs.neuIntact;
+        const isTesterHere = state.testerCompId === comp.id;
+
+        if (!isSplit) {
+          actionControlsHtml = `
+            <button data-plug-tester="${comp.id}" data-tester-slot="top" class="mt-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold border shadow transition cursor-pointer flex items-center gap-1 ${
+              isTesterHere ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400'
+            }">
+              <span>🔌</span><span>${isTesterHere ? 'Tester Attached' : 'Plug In Tester'}</span>
+            </button>
+          `;
+        } else {
+          const isTop = isTesterHere && state.testerSlot !== 'bottom';
+          const isBot = isTesterHere && state.testerSlot === 'bottom';
+          actionControlsHtml = `
+            <div class="mt-1.5 flex items-center gap-1">
+              <button data-plug-tester="${comp.id}" data-tester-slot="top" class="px-2 py-1 rounded-md text-[11px] font-bold border shadow transition cursor-pointer flex items-center gap-1 ${
+                isTop ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400'
               }">
-                <span>🔌</span><span>${isTesterHere ? 'Tester Attached' : 'Plug In Tester'}</span>
+                <span>🔌</span><span>Top</span>
               </button>
-            `;
-          } else if (comp.type === 'gfci') {
-            const isTesterHere = state.testerCompId === comp.id;
-            actionControlsHtml = `
-              <div class="mt-1.5 flex items-center gap-1">
-                <button data-gfci-test="${comp.id}" class="bg-slate-900 hover:bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 rounded border border-slate-600 shadow cursor-pointer">TEST</button>
-                <button data-gfci-reset="${comp.id}" class="bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded border border-red-300 shadow cursor-pointer">RESET</button>
-              </div>
-              <button data-plug-tester="${comp.id}" class="mt-1 px-2.5 py-1 rounded-md text-[11px] font-bold border shadow transition cursor-pointer flex items-center gap-1 ${
-                isTesterHere ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400'
+              <button data-plug-tester="${comp.id}" data-tester-slot="bottom" class="px-2 py-1 rounded-md text-[11px] font-bold border shadow transition cursor-pointer flex items-center gap-1 ${
+                isBot ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-amber-400'
               }">
-                <span>🔌</span><span>${isTesterHere ? 'Tester Attached' : 'Plug In Tester'}</span>
+                <span>🔌</span><span>Bot</span>
               </button>
-            `;
-          } else if (comp.type === 'switch1' || comp.type === 'switch3' || comp.type === 'switch4') {
-            const posLabel = comp.type === 'switch1' ? (isUp ? '▲ ON' : '▼ OFF') : (isUp ? '▲ POS B' : '▼ POS A');
-            actionControlsHtml = `
-              <button data-toggle-switch="${comp.id}" class="mt-1.5 px-3 py-1 rounded-md text-[11px] font-extrabold border shadow transition cursor-pointer ${
-                isUp ? 'bg-amber-400 border-amber-200 text-slate-950' : 'bg-slate-900 border-slate-700 text-slate-200 hover:border-amber-400'
-              }">
-                ${posLabel}
-              </button>
-            `;
-          } else if (comp.type === 'light') {
-            actionControlsHtml = `
-              <div class="mt-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold border shadow ${
-                isLit ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-900 text-slate-300 border-slate-700'
-              }">
-                ${isLit ? '💡 ENERGIZED (LIT)' : '⚪ UNLIT'}
-              </div>
-            `;
-          }
+            </div>
+          `;
+        }
+      }
 
           wrapper.innerHTML = `
             <div data-open-device="${comp.id}" class="junction-box w-28 sm:w-32 h-44 rounded-xl flex items-center justify-center p-2 relative cursor-pointer transition hover:ring-2 hover:ring-amber-400" title="Click to inspect & wire ${comp.label}">
@@ -1670,12 +1837,13 @@
         });
       });
       layer.querySelectorAll('[data-plug-tester]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          state.testerCompId = btn.dataset.plugTester;
-          runSimulationAndUpdateUI();
-        });
-      });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.testerCompId = btn.dataset.plugTester;
+      state.testerSlot = btn.dataset.testerSlot || 'top';
+      runSimulationAndUpdateUI();
+    });
+  });
 
       requestAnimationFrame(renderWallWires);
     }
@@ -2269,72 +2437,216 @@
     /*************************************************************************
      * 9. STUDENT COMPLETION & NEC DIAGNOSTIC SUMMARY MODAL
      *************************************************************************/
-    function openCheckWorkSummary() {
-      const res = runSimulationAndUpdateUI();
-      const lab = LABS[state.activeLabId] || LABS.lab1;
+function openCheckWorkSummary() {
+  const res = runSimulationAndUpdateUI();
+  const lab = LABS[state.activeLabId] || LABS.lab1;
+  document.getElementById('summaryDate').textContent = new Date().toLocaleString();
+  document.getElementById('summaryLabTitle').textContent = lab.title;
 
-      document.getElementById('summaryDate').textContent = new Date().toLocaleString();
-      document.getElementById('summaryLabTitle').textContent = lab.title;
+  const checks = [];
+  let allFunctionalOk = true;
+  let anyHiddenShort = false;
 
-      const checks = [];
-      let allFunctionalOk = true;
+  if (state.breakerState !== 'ON') {
+    allFunctionalOk = false;
+    checks.push({
+      ok: false,
+      text: state.breakerState === 'TRIPPED'
+        ? '15A Main Breaker is TRIPPED due to a short circuit.'
+        : '15A Main Breaker is currently OFF (flip ON to test energized circuit).'
+    });
+  } else {
+    checks.push({ ok: true, text: '15A Main Breaker energized without short circuits.' });
+  }
 
-      if (state.breakerState !== 'ON') {
-        allFunctionalOk = false;
-        checks.push({ ok: false, text: state.breakerState === 'TRIPPED' ? '15A Main Breaker is TRIPPED due to a short circuit.' : '15A Main Breaker is currently OFF (flip ON to test energized circuit).' });
-      } else {
-        checks.push({ ok: true, text: '15A Main Breaker energized without short circuits.' });
-      }
+  const isSplitLab = state.activeLabId === 'lab7' || state.activeLabId === 'lab8';
 
-      state.components.filter(c => c.type === 'outlet' || c.type === 'gfci').forEach(o => {
-        const oRes = res.outletResults[o.id];
-        const passed = oRes && oRes.code === 'CORRECT';
-        if (!passed) allFunctionalOk = false;
-        checks.push({
-          ok: passed,
-          text: `${o.label}: ${oRes ? oRes.label : 'Not tested'} — ${oRes ? oRes.detail : ''}`
-        });
+  if (isSplitLab && state.breakerState === 'ON') {
+    const outlet = state.components.find(c => c.type === 'outlet');
+    const sw = state.components.find(c => c.type === 'switch1');
+    const gfci = state.components.find(c => c.type === 'gfci');
+
+    // 1. Verify Brass Hot break-off tab is removed
+    const tabs = outlet ? (state.outletTabs[outlet.id] || { hotIntact: true, neuIntact: true }) : { hotIntact: true, neuIntact: true };
+    if (tabs.hotIntact) {
+      allFunctionalOk = false;
+      checks.push({
+        ok: false,
+        text: `${outlet.label}: Brass Hot break-off tab is still INTACT. Open the Rear View and break the Brass Hot tab to separate the constant and switched receptacles.`
       });
-
-      state.components.filter(c => c.type === 'light').forEach(lt => {
-        const polOk = !!res.lightPolarityOk[lt.id];
-        const isLit = !!res.litLights[lt.id];
-        if (!polOk) allFunctionalOk = false;
-        checks.push({
-          ok: polOk,
-          text: `${lt.label}: ${polOk ? 'Properly wired (Hot on Brass, Neutral on Silver, Grounded).' : isLit ? 'Lit, but has reversed polarity, missing ground, or NEC wire-color violation.' : 'Not properly energized (toggle switch(es) or check wiring).'}`
-        });
+    } else {
+      checks.push({
+        ok: true,
+        text: `${outlet.label}: Brass Hot break-off tab properly broken for split-wired operation.`
       });
-
-      const hasColorFaults = res.colorViolations.length > 0;
-      const overallPass = allFunctionalOk && !hasColorFaults && !res.shortCircuit;
-
-      const badge = document.getElementById('summaryResultBadge');
-      if (overallPass) {
-        badge.textContent = '✓ PASSED — All Polarity, Grounding & NEC Wire-Color Checks Verified';
-        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-extrabold mb-3 bg-emerald-100 text-emerald-900 border border-emerald-400';
-      } else {
-        badge.textContent = '⚠ NEEDS REVISION — Faults Detected in Circuit or Wire Colors';
-        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-extrabold mb-3 bg-red-100 text-red-900 border border-red-400';
-      }
-
-      const funcList = document.getElementById('summaryFunctionalChecks');
-      funcList.innerHTML = checks.map(ch =>
-        `<div class="flex items-start gap-2 font-medium ${ch.ok ? 'text-emerald-800' : 'text-red-800'}">
-          <span>${ch.ok ? '✅' : '❌'}</span>
-          <span>${ch.text}</span>
-        </div>`
-      ).join('');
-
-      const necList = document.getElementById('summaryNecNotes');
-      if (res.colorViolations.length === 0) {
-        necList.innerHTML = `<li class="text-emerald-800 font-semibold">Zero NEC wire-color violations detected across ${state.wires.length} routed conductor(s).</li>`;
-      } else {
-        necList.innerHTML = res.colorViolations.map(v => `<li class="text-red-800 font-semibold">${v.message}</li>`).join('');
-      }
-
-      document.getElementById('summaryModal').classList.remove('hidden');
     }
+
+    // 2. Run pure snapshots: Switch OFF & Switch ON (with GFCI reset)
+    const gfciResetMap = {};
+    if (gfci) gfciResetMap[gfci.id] = false;
+
+    const simOff = simulateCircuitSnapshot({ ...state.switchStates, [sw.id]: false }, gfciResetMap, res.colorViolations);
+    const simOn = simulateCircuitSnapshot({ ...state.switchStates, [sw.id]: true }, gfciResetMap, res.colorViolations);
+
+    if (simOff.shortCircuit || simOn.shortCircuit) {
+      allFunctionalOk = false;
+      anyHiddenShort = true;
+      const where = simOff.shortCircuit && simOn.shortCircuit
+        ? 'in both switch positions'
+        : (simOn.shortCircuit ? 'when the 1-Pole Switch is flipped ON' : 'when the 1-Pole Switch is flipped OFF');
+      checks.push({
+        ok: false,
+        text: `Dead short detected ${where}. Inspect Hot, Neutral, and Ground wiring.`
+      });
+    } else {
+      // 3. Lab 8: Verify GFCI LINE feed & normal operation when reset
+      if (gfci) {
+        const gRes = simOn.outletResults[gfci.id];
+        const gPassed = gRes && gRes.code === 'CORRECT' && !simOn.gfciStatus[gfci.id]?.miswiredLineLoad;
+        if (!gPassed) allFunctionalOk = false;
+        checks.push({
+          ok: gPassed,
+          text: `${gfci.label}: ${gRes ? gRes.label : 'Not tested'} — ${gRes ? gRes.detail : ''}`
+        });
+      }
+
+      // 4. Verify Half-Hot behavior (accepts either Top-Constant/Bot-Switched or Bot-Constant/Top-Switched)
+      const topOff = simOff.outletHalfResults[outlet.id]?.top;
+      const botOff = simOff.outletHalfResults[outlet.id]?.bottom;
+      const topOn = simOn.outletHalfResults[outlet.id]?.top;
+      const botOn = simOn.outletHalfResults[outlet.id]?.bottom;
+
+      const topConstBotSw =
+        topOff?.code === 'CORRECT' && topOn?.code === 'CORRECT' &&
+        botOff?.code === 'OPEN_HOT' && botOn?.code === 'CORRECT';
+
+      const botConstTopSw =
+        botOff?.code === 'CORRECT' && botOn?.code === 'CORRECT' &&
+        topOff?.code === 'OPEN_HOT' && topOn?.code === 'CORRECT';
+
+      if (topConstBotSw || botConstTopSw) {
+        const constHalf = topConstBotSw ? 'Upper' : 'Lower';
+        const swHalf = topConstBotSw ? 'Lower' : 'Upper';
+        checks.push({
+          ok: true,
+          text: `${outlet.label} (${constHalf} Receptacle — Constant): Verified 120V CORRECT WIRING with switch OFF and ON.`
+        });
+        checks.push({
+          ok: true,
+          text: `${outlet.label} (${swHalf} Receptacle — Switched): Verified de-energized with switch OFF and CORRECT WIRING with switch ON.`
+        });
+      } else {
+        allFunctionalOk = false;
+        const switchedNeutral =
+          (botOff?.code === 'OPEN_NEUTRAL' && botOn?.code === 'CORRECT') ||
+          (topOff?.code === 'OPEN_NEUTRAL' && topOn?.code === 'CORRECT');
+        if (switchedNeutral) {
+          checks.push({
+            ok: false,
+            text: `${outlet.label}: Switch is interrupting the Neutral conductor instead of the Hot conductor (NEC 404.2 violation). Rewire the switch in the Hot leg.`
+          });
+        } else {
+          checks.push({
+            ok: false,
+            text: `${outlet.label} (Upper Half): Switch OFF = ${topOff ? topOff.label : 'N/A'} | Switch ON = ${topOn ? topOn.label : 'N/A'}`
+          });
+          checks.push({
+            ok: false,
+            text: `${outlet.label} (Lower Half): Switch OFF = ${botOff ? botOff.label : 'N/A'} | Switch ON = ${botOn ? botOn.label : 'N/A'}`
+          });
+        }
+      }
+
+      // 5. Lab 8: Verify GFCI trips BOTH Hot and Neutral to BOTH halves of the Split-Wired Outlet
+      if (gfci) {
+        const simTripped = simulateCircuitSnapshot(
+          { ...state.switchStates, [sw.id]: true },
+          { [gfci.id]: true },
+          res.colorViolations
+        );
+        const tTop = simTripped.outletHalfResults[outlet.id]?.top;
+        const tBot = simTripped.outletHalfResults[outlet.id]?.bottom;
+        const topHotCut = tTop && (tTop.code === 'OPEN_HOT' || tTop.code === 'OPEN_HOT_COLOR');
+        const botHotCut = tBot && (tBot.code === 'OPEN_HOT' || tBot.code === 'OPEN_HOT_COLOR');
+        const neuIsolated =
+          !simTripped.neuSet.has(`${outlet.id}:silver_top`) &&
+          !simTripped.neuSet.has(`${outlet.id}:silver_bot`);
+
+        if (!simTripped.shortCircuit && topHotCut && botHotCut && neuIsolated) {
+          checks.push({
+            ok: true,
+            text: `GFCI Downstream Protection: Tripping ${gfci.label} disconnects Hot and Neutral from both halves of ${outlet.label}.`
+          });
+        } else {
+          allFunctionalOk = false;
+          if (!topHotCut || !botHotCut) {
+            const liveDesc = (!topHotCut && !botHotCut)
+              ? 'Both halves stayed energized'
+              : (!topHotCut ? 'Upper half stayed energized' : 'Lower half stayed energized');
+            checks.push({
+              ok: false,
+              text: `GFCI Downstream Protection Failed: ${liveDesc} when ${gfci.label} tripped. Feed both the constant outlet half and the switch from GFCI LOAD Hot.`
+            });
+          } else {
+            checks.push({
+              ok: false,
+              text: `GFCI Downstream Protection Failed: ${outlet.label} Neutral bypassed GFCI LOAD. Connect the downstream White neutral wire to GFCI LOAD Neutral.`
+            });
+          }
+        }
+      }
+    }
+  } else {
+    // Existing grading logic for Labs 1–6 & Sandbox
+    state.components.filter(c => c.type === 'outlet' || c.type === 'gfci').forEach(o => {
+      const oRes = res.outletResults[o.id];
+      const passed = oRes && oRes.code === 'CORRECT';
+      if (!passed) allFunctionalOk = false;
+      checks.push({
+        ok: passed,
+        text: `${o.label}: ${oRes ? oRes.label : 'Not tested'} — ${oRes ? oRes.detail : ''}`
+      });
+    });
+
+    state.components.filter(c => c.type === 'light').forEach(lt => {
+      const polOk = !!res.lightPolarityOk[lt.id];
+      const isLit = !!res.litLights[lt.id];
+      if (!polOk) allFunctionalOk = false;
+      checks.push({
+        ok: polOk,
+        text: `${lt.label}: ${polOk ? 'Properly wired (Hot on Brass, Neutral on Silver, Grounded).' : isLit ? 'Lit, but has reversed polarity, missing ground, or NEC wire-color violation.' : 'Not properly energized (toggle switch(es) or check wiring).'}`
+      });
+    });
+  }
+
+  const hasColorFaults = res.colorViolations.length > 0;
+  const overallPass = allFunctionalOk && !hasColorFaults && !res.shortCircuit && !anyHiddenShort;
+  const badge = document.getElementById('summaryResultBadge');
+  if (overallPass) {
+    badge.textContent = '✓ PASSED — All Polarity, Grounding & NEC Wire-Color Checks Verified';
+    badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-extrabold mb-3 bg-emerald-100 text-emerald-900 border border-emerald-400';
+  } else {
+    badge.textContent = '⚠ NEEDS REVISION — Faults Detected in Circuit or Wire Colors';
+    badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-extrabold mb-3 bg-red-100 text-red-900 border border-red-400';
+  }
+
+  const funcList = document.getElementById('summaryFunctionalChecks');
+  funcList.innerHTML = checks.map(ch =>
+    `<div class="flex items-start gap-2 font-medium ${ch.ok ? 'text-emerald-800' : 'text-red-800'}">
+      <span>${ch.ok ? '✅' : '❌'}</span>
+      <span>${ch.text}</span>
+    </div>`
+  ).join('');
+
+  const necList = document.getElementById('summaryNecNotes');
+  if (res.colorViolations.length === 0) {
+    necList.innerHTML = `<li class="text-emerald-800 font-semibold">Zero NEC wire-color violations detected across ${state.wires.length} routed conductor(s).</li>`;
+  } else {
+    necList.innerHTML = res.colorViolations.map(v => `<li class="text-red-800 font-semibold">${v.message}</li>`).join('');
+  }
+
+  document.getElementById('summaryModal').classList.remove('hidden');
+}
 
     /*************************************************************************
      * 10. GLOBAL UI EVENT BINDINGS & STARTUP
