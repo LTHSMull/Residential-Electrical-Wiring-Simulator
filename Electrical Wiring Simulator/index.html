@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Residential Electrical Wiring Simulator (Photo-Flip Edition)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Realistic 2x4 Stud Wall & Drywall Bay Background */
+    .stud-wall-bg {
+      background-color: #dfd7c8;
+      background-image:
+        radial-gradient(rgba(0,0,0,0.035) 1px, transparent 0),
+        linear-gradient(180deg, rgba(0,0,0,0.06) 0%, transparent 8%, transparent 92%, rgba(0,0,0,0.08) 100%);
+      background-size: 18px 18px, 100% 100%;
+    }
+
+    .wood-stud {
+      background: linear-gradient(90deg, #a6723b 0%, #c9975d 30%, #bd884e 68%, #8f5e2c 100%);
+      box-shadow: inset 2px 0 3px rgba(255,255,255,0.22), inset -2px 0 5px rgba(0,0,0,0.32), 4px 0 12px rgba(0,0,0,0.2);
+    }
+
+    .wood-plate {
+      background: linear-gradient(180deg, #c9975d 0%, #b58046 50%, #8f5e2c 100%);
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.25), 0 4px 8px rgba(0,0,0,0.22);
+    }
+
+    /* Blue PVC New-Work Electrical Box */
+    .junction-box {
+      background: linear-gradient(145deg, #1e6bc4, #144a8c);
+      border: 3px solid #0d3566;
+      box-shadow: inset 0 4px 14px rgba(0,0,0,0.55), 0 8px 16px rgba(0,0,0,0.28);
+    }
+
+    /* ============================================================
+       FIXED DEVICE VIEWER STAGE & CONSTRAINED MEDIA FRAME
+       No 3D preserve-3d or backface-visibility!
+       ============================================================ */
+    .viewer-stage {
+      height: 400px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 16px;
+      position: relative;
+    }
+
+    .device-media-frame {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      max-height: 100%;
+      transition: transform 0.2s ease, opacity 0.18s ease;
+      transform-origin: center center;
+    }
+
+    .device-media-frame.is-switching {
+      opacity: 0.25;
+      transform: scale(0.95);
+    }
+
+    .device-media-frame img.device-photo {
+      display: block;
+      max-width: 100%;
+      max-height: 368px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      border-radius: 8px;
+    }
+
+    .device-media-frame svg.device-svg {
+      display: block;
+      height: 360px;
+      width: auto;
+      max-width: 100%;
+      max-height: 368px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hotspots-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    /* Metallic Screw Hotspots */
+    .screw-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      z-index: 25;
+    }
+    .screw-hotspot:hover {
+      transform: translate(-50%, -50%) scale(1.22);
+      z-index: 35;
+    }
+    .screw-brass {
+      background: radial-gradient(circle at 35% 35%, #fef08a, #ca8a04 60%, #854d0e);
+      border: 2px solid #fef9c3;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    .screw-silver {
+      background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1 60%, #64748b);
+      border: 2px solid #f8fafc;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    .screw-black {
+      background: radial-gradient(circle at 35% 35%, #64748b, #1e293b 55%, #020617);
+      border: 2px solid #94a3b8;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+    .screw-green {
+      background: radial-gradient(circle at 35% 35%, #86efac, #16a34a 60%, #14532d);
+      border: 2px solid #dcfce7;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    .screw-slot {
+      width: 14px;
+      height: 3px;
+      background: rgba(0,0,0,0.55);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.9); }
+      70% { box-shadow: 0 0 0 12px rgba(251, 191, 36, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+    .screw-active-start {
+      animation: pulseRing 1.1s infinite;
+      outline: 3px solid #fbbf24;
+    }
+
+    @keyframes tripPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.8); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .trip-pulse {
+      animation: tripPulse 1.1s infinite;
+    }
+
+    .bulb-glow {
+      filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.95)) drop-shadow(0 0 32px rgba(234, 179, 8, 0.7));
+    }
+
+    /* Print Styles */
+    @media print {
+      body * { visibility: hidden; }
+      #summaryModalContent, #summaryModalContent * { visibility: visible; }
+      #summaryModalContent {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- ========================================================= -->
+  <!-- 1. TOP NAVIGATION BAR                                     -->
+  <!-- ========================================================= -->
+  <header class="bg-slate-950 border-b border-slate-800 px-3 py-2.5 shadow-lg z-30">
+    <div class="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand & Lab Selector -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-base shadow">⚡</div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">Residential Electrical Simulator</h1>
+            <p class="text-[11px] text-slate-400">Photo-Flip Edition • US / NEC 120V</p>
+          </div>
+        </div>
+
+        <select id="labSelect" class="bg-slate-800 border border-slate-600 text-white text-xs sm:text-sm font-medium rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-amber-400 focus:outline-none cursor-pointer">
+          <option value="lab1">Lab 1: Standard Duplex Outlet (15A 120V)</option>
+          <option value="lab2">Lab 2: Single-Pole Switched Light</option>
+          <option value="lab3">Lab 3: Outlet + Switched Light</option>
+          <option value="lab4">Lab 4: GFCI Outlet (LINE/LOAD Protection)</option>
+          <option value="lab5">Lab 5: 3-Way Switch Circuit</option>
+          <option value="lab6">Lab 6: 4-Way Switch Circuit</option>
+          <option value="sandbox">Sandbox Mode (Build Freely)</option>
+        </select>
+      </div>
+
+      <!-- Wire Color Selector Pills -->
+      <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-xl px-2 py-1">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 hidden xl:inline">Wire:</span>
+        <button data-wire-color="black" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer">
+          <span class="w-3 h-3 rounded-full bg-neutral-950 border border-slate-400"></span> Black
+        </button>
+        <button data-wire-color="white" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer">
+          <span class="w-3 h-3 rounded-full bg-white border border-slate-400"></span> White
+        </button>
+        <button data-wire-color="red" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer">
+          <span class="w-3 h-3 rounded-full bg-red-600 border border-red-300"></span> Red
+        </button>
+        <button data-wire-color="green" class="wire-pill flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer">
+          <span class="w-3 h-3 rounded-full bg-green-600 border border-green-300"></span> Green
+        </button>
+      </div>
+
+      <!-- Mode Toggles & Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 cursor-pointer hover:border-slate-500">
+          <input id="examModeToggle" type="checkbox" class="accent-amber-500 rounded cursor-pointer" />
+          <span>Exam Mode</span>
+        </label>
+
+        <button id="teacherSetupBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+          ⚙ Teacher Setup
+        </button>
+
+        <button id="clearWiresBtn" class="bg-slate-800 hover:bg-red-900/80 hover:border-red-500 border border-slate-600 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer">
+          Clear Wires
+        </button>
+
+        <button id="checkWorkBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow transition cursor-pointer">
+          ✓ Check Work &amp; Summary
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ACTIVE WIRE ROUTING BANNER -->
+  <div id="activeWireBanner" class="hidden bg-amber-500 text-slate-950 px-4 py-2 shadow-md z-20">
+    <div class="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+        <span id="activeWireDot" class="w-4 h-4 rounded-full border-2 border-slate-900 inline-block shrink-0"></span>
+        <span id="activeWireText">Connecting wire...</span>
+      </div>
+      <button id="cancelWireBtn" class="bg-slate-900 text-white text-xs font-bold px-3 py-1 rounded-md hover:bg-slate-800 transition cursor-pointer">
+        Cancel Wire
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. MAIN WORKSPACE (OBJECTIVE + STUD WALL + DIAGNOSTICS)   -->
+  <!-- ========================================================= -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto p-3 flex flex-col gap-3">
+
+    <!-- Lab Objective & Sandbox Toolbar -->
+    <div class="bg-slate-800/90 border border-slate-700 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex-1 min-w-[260px]">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Objective</span>
+          <h2 id="labTitle" class="font-bold text-white text-sm">Lab 1: Standard Duplex Outlet</h2>
+        </div>
+        <p id="labObjective" class="text-xs text-slate-300 mt-0.5"></p>
+      </div>
+
+      <!-- Sandbox Device Adder -->
+      <div id="sandboxControls" class="hidden flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-semibold text-slate-400 mr-1">Add Device:</span>
+        <button data-add-device="outlet" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2.5 py-1 rounded-lg cursor-pointer">+ Outlet</button>
+        <button data-add-device="gfci" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2.5 py-1 rounded-lg cursor-pointer">+ GFCI</button>
+        <button data-add-device="switch1" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2.5 py-1 rounded-lg cursor-pointer">+ 1-Pole</button>
+        <button data-add-device="switch3" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2.5 py-1 rounded-lg cursor-pointer">+ 3-Way</button>
+        <button data-add-device="switch4" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2.5 py-1 rounded-lg cursor-pointer">+ 4-Way</button>
+        <button data-add-device="light" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2.5 py-1 rounded-lg cursor-pointer">+ Light</button>
+      </div>
+
+      <div id="simStatusBadge" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 shrink-0">
+        Power: OFF
+      </div>
+    </div>
+
+    <!-- MOCK STUD WALL CANVAS -->
+    <div id="wallContainer" class="relative stud-wall-bg rounded-2xl border-4 border-slate-700 shadow-2xl overflow-hidden flex-1 min-h-[400px] flex flex-col justify-between">
+      <div class="wood-plate h-5 w-full z-10 shrink-0"></div>
+
+      <!-- Vertical 2x4 Wooden Studs -->
+      <div class="absolute inset-0 pointer-events-none flex justify-between px-4 sm:px-8 z-0">
+        <div class="wood-stud w-6 sm:w-8 h-full"></div>
+        <div class="wood-stud w-6 sm:w-8 h-full hidden sm:block"></div>
+        <div class="wood-stud w-6 sm:w-8 h-full"></div>
+        <div class="wood-stud w-6 sm:w-8 h-full hidden md:block"></div>
+        <div class="wood-stud w-6 sm:w-8 h-full hidden lg:block"></div>
+        <div class="wood-stud w-6 sm:w-8 h-full"></div>
+      </div>
+
+      <!-- Live SVG Wire Overlay -->
+      <svg id="wireSvg" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+      <!-- Wall Devices Layer -->
+      <div id="wallComponentsLayer" class="relative z-20 flex-1 flex flex-wrap items-center justify-around gap-4 p-4 sm:p-6"></div>
+
+      <div class="wood-plate h-5 w-full z-10 shrink-0"></div>
+    </div>
+
+    <!-- BOTTOM DIAGNOSTIC BAR & ACTIVE CONNECTIONS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- 3-LED NEC Outlet Tester Readout -->
+      <div class="lg:col-span-7 bg-slate-800 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="bg-amber-500 border-2 border-amber-700 rounded-lg p-2 flex items-center gap-2 shadow-inner">
+            <div class="bg-slate-900 rounded px-2.5 py-1.5 flex items-center gap-2 border border-slate-700">
+              <div id="diagLed1" class="w-4 h-4 rounded-full bg-slate-700 border border-slate-500" title="Amber LED 1"></div>
+              <div id="diagLed2" class="w-4 h-4 rounded-full bg-slate-700 border border-slate-500" title="Amber LED 2"></div>
+              <div id="diagLed3" class="w-4 h-4 rounded-full bg-slate-700 border border-slate-500" title="Red LED"></div>
+            </div>
+            <span class="text-[10px] font-extrabold text-slate-950 uppercase leading-tight">NEC<br>Tester</span>
+          </div>
+          <div>
+            <div id="diagTesterTarget" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Plug-in Outlet Tester (Not Attached)</div>
+            <div id="diagTesterLabel" class="text-sm font-extrabold text-white">Click "Plug In Tester" on any outlet</div>
+            <div id="diagTesterDetail" class="text-xs text-slate-400">Verifies Hot, Neutral, Ground, Reversed Polarity, and GFCI protection.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Active Connections Wire List -->
+      <div class="lg:col-span-5 bg-slate-800 border border-slate-700 rounded-xl p-3 flex flex-col">
+        <button id="toggleWireListBtn" class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-300 hover:text-white cursor-pointer">
+          <span id="wireListHeader">Active Connections (0 wires)</span>
+          <span id="wireListChevron">▼</span>
+        </button>
+        <div id="wallWireList" class="hidden mt-2 max-h-32 overflow-y-auto space-y-1.5 text-xs pr-1"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 3. FIXED INTERACTIVE DEVICE VIEWER MODAL                  -->
+  <!-- ========================================================= -->
+  <div id="inspectorModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[95vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="bg-slate-800 px-4 py-2.5 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 id="inspectorTitle" class="text-sm sm:text-base font-bold text-white">Device Viewer</h3>
+          <p class="text-[11px] text-slate-400">Click any metallic screw hotspot to start or complete a wire connection.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Segmented Front / Rear View Toggle -->
+          <div class="inline-flex bg-slate-900 border border-slate-700 rounded-lg p-0.5">
+            <button id="viewFrontBtn" class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">Front View</button>
+            <button id="viewBackBtn" class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer">Rear View (Terminals)</button>
+          </div>
+
+          <button id="flipDeviceBtn" class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-lg shadow transition cursor-pointer">
+            🔄 Flip Device
+          </button>
+
+          <button id="closeInspectorBtn" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition cursor-pointer">
+            ✕ Back to Wall
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Target Device Switcher + Zoom Bar -->
+      <div class="bg-slate-900/95 px-4 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">Jump to Device:</span>
+          <div id="quickDeviceBar" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <div class="flex items-center gap-1 bg-slate-800 border border-slate-700 rounded-lg p-0.5">
+          <span class="text-[10px] font-bold uppercase text-slate-400 px-1.5">Zoom:</span>
+          <button data-zoom="fit" class="zoom-btn px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">Fit</button>
+          <button data-zoom="0.75" class="zoom-btn px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">75%</button>
+          <button data-zoom="1" class="zoom-btn px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">100%</button>
+          <button data-zoom="1.25" class="zoom-btn px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer">125%</button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
+        <!-- Left: Strictly Constrained Single-View Stage -->
+        <div class="flex-1 bg-slate-950 flex flex-col items-center justify-center relative p-2">
+          <div id="inspectorSideLabel" class="text-[11px] font-bold uppercase tracking-widest text-amber-400 mt-1">REAR VIEW (TERMINALS)</div>
+
+          <div class="viewer-stage">
+            <div id="deviceMediaFrame" class="device-media-frame">
+              <!-- Active view's <img>, fallback <svg>, and .hotspots-layer injected here -->
+            </div>
+          </div>
+
+          <!-- Duplex Break-Off Tab Controls -->
+          <div id="breakOffTabControls" class="hidden mb-2 flex flex-wrap items-center justify-center gap-2">
+            <button id="toggleHotTabBtn" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition cursor-pointer"></button>
+            <button id="toggleNeuTabBtn" class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition cursor-pointer"></button>
+          </div>
+        </div>
+
+        <!-- Right: Wiring Controls & Device Connections -->
+        <div class="w-full md:w-72 bg-slate-800 border-t md:border-t-0 md:border-l border-slate-700 p-4 flex flex-col gap-3 overflow-y-auto">
+          <div class="bg-slate-900 border border-slate-700 rounded-xl p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Active Wire Color</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button data-wire-color="black" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+                <span class="w-3 h-3 rounded-full bg-neutral-950 border border-slate-400"></span> Black
+              </button>
+              <button data-wire-color="white" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+                <span class="w-3 h-3 rounded-full bg-white border border-slate-400"></span> White
+              </button>
+              <button data-wire-color="red" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+                <span class="w-3 h-3 rounded-full bg-red-600 border border-red-300"></span> Red
+              </button>
+              <button data-wire-color="green" class="wire-pill-modal flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer">
+                <span class="w-3 h-3 rounded-full bg-green-600 border border-green-300"></span> Green
+              </button>
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Wires on This Device</div>
+            <div id="inspectorWiresList" class="space-y-1.5 text-xs">
+              <p class="text-slate-500 italic">No wires connected yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. TEACHER HOTSPOT CALIBRATION MODAL                      -->
+  <!-- ========================================================= -->
+  <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-slate-900 border border-indigo-500/60 rounded-2xl w-full max-w-5xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="bg-indigo-950/80 px-4 py-3 border-b border-indigo-500/40 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">⚙ Teacher Setup — Photo &amp; Screw Hotspot Calibration</h3>
+          <p class="text-xs text-indigo-200">Drag screw hotspots onto your classroom photos, then download a ready-to-host calibrated index.html.</p>
+        </div>
+        <button id="closeTeacherBtn" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">✕ Close</button>
+      </div>
+
+      <div class="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+        <!-- Left: Controls -->
+        <div class="w-full lg:w-80 bg-slate-800 p-4 border-b lg:border-b-0 lg:border-r border-slate-700 space-y-3 overflow-y-auto">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">1. Select Device Type</label>
+            <select id="calDeviceSelect" class="w-full bg-slate-900 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-2">
+              <option value="outlet">Duplex Outlet</option>
+              <option value="gfci">GFCI Outlet</option>
+              <option value="switch1">Single-Pole Switch</option>
+              <option value="switch3">3-Way Switch</option>
+              <option value="switch4">4-Way Switch</option>
+              <option value="light">Porcelain Lampholder</option>
+              <option value="breaker">15A Breaker Feed</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">2. Select Side</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="calSideFrontBtn" class="py-1.5 rounded-lg text-xs font-bold border cursor-pointer">Front View</button>
+              <button id="calSideBackBtn" class="py-1.5 rounded-lg text-xs font-bold border cursor-pointer">Rear View</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">3. Local Folder Filename (./images/)</label>
+            <input id="calFilenameInput" type="text" class="w-full bg-slate-900 border border-slate-600 text-white text-xs rounded-lg px-2.5 py-1.5" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Preview Local Photo Now (Optional)</label>
+            <input id="calPhotoUpload" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">4. Screw Side Assignment</label>
+            <div id="calScrewList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-700 space-y-2">
+            <button id="calSaveBrowserBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-lg cursor-pointer">💾 Save to Browser</button>
+            <button id="calDownloadHtmlBtn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold py-2 rounded-lg cursor-pointer">⬇ Download Calibrated index.html</button>
+            <button id="calResetBtn" class="w-full bg-slate-700 hover:bg-red-900/70 text-slate-200 text-xs font-semibold py-1.5 rounded-lg cursor-pointer">↺ Reset Defaults</button>
+            <div id="calStatusMsg" class="text-[11px] text-emerald-400 font-semibold text-center min-h-[16px]"></div>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Drag-and-Drop Stage -->
+        <div class="flex-1 bg-slate-950 p-4 flex flex-col items-center justify-center min-h-[420px]">
+          <div class="text-xs text-slate-400 mb-2">Drag any screw circle onto the exact terminal in the photo:</div>
+          <div class="viewer-stage border-2 border-dashed border-indigo-500/50 rounded-xl bg-slate-900/60">
+            <div id="calMediaFrame" class="device-media-frame"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. ZERO-LOGIN STUDENT COMPLETION SUMMARY MODAL            -->
+  <!-- ========================================================= -->
+  <div id="summaryModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="summaryModalContent" class="bg-white text-slate-900 rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between border-b border-slate-200 pb-3 mb-4">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">Residential Electrical Wiring Simulator</span>
+          <h3 class="text-xl font-extrabold text-slate-900">Student Lab Completion Summary</h3>
+        </div>
+        <button id="closeSummaryBtn" class="no-print text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Student Full Name</label>
+          <input id="studentNameInput" type="text" placeholder="Enter your name..." class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Class Period</label>
+          <input id="studentPeriodInput" type="text" placeholder="e.g. Period 3" class="w-full border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+        <span id="summaryLabTitle" class="font-bold text-slate-800"></span>
+        <span id="summaryDate"></span>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4">
+        <div id="summaryResultBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-extrabold mb-3"></div>
+        <div id="summaryFunctionalChecks" class="space-y-1.5 text-sm"></div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5">
+        <div class="text-xs font-extrabold uppercase text-amber-800 mb-1.5">NEC Wire Color, Grounding &amp; Polarity Notes</div>
+        <ul id="summaryNecNotes" class="text-xs sm:text-sm text-slate-700 space-y-1 list-disc pl-4"></ul>
+      </div>
+
+      <div class="no-print flex justify-end gap-2">
+        <button id="printSummaryBtn" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-4 py-2 rounded-lg shadow cursor-pointer">🖨️ Print / Save as PDF</button>
+        <button id="closeSummaryBtn2" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-sm font-semibold px-4 py-2 rounded-lg cursor-pointer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION JAVASCRIPT                                    -->
+  <!-- ========================================================= -->
+  <script>
+    /*************************************************************************
+     * 1. CALIBRATABLE DEVICE CONFIG (EMBEDDED FOR TEACHER EXPORT)
+     *************************************************************************/
+    // __CALIBRATION_DATA_START__
+    const DEFAULT_DEVICE_CONFIG = {
+      breaker: {
+        name: '15A Breaker Feed',
+        frontImg: '',
+        backImg: '',
+        terminals: [
+          { id: 'hot',     label: 'L1 Hot (120V Black)', type: 'black',  side: 'back', x: 26, y: 66 },
+          { id: 'neutral', label: 'N Neutral Bus',       type: 'silver', side: 'back', x: 50, y: 66 },
+          { id: 'ground',  label: 'G Ground Bus',        type: 'green',  side: 'back', x: 74, y: 66 }
+        ]
+      },
+      outlet: {
+        name: 'Duplex Outlet',
+        frontImg: './images/Outlet.png',
+        backImg: './images/Outlet Front-Rev.jpg',
+        terminals: [
+          { id: 'brass_top',  label: 'Top Brass (Hot)',         type: 'brass',  side: 'back', x: 20, y: 37 },
+          { id: 'brass_bot',  label: 'Bottom Brass (Hot)',      type: 'brass',  side: 'back', x: 20, y: 56 },
+          { id: 'silver_top', label: 'Top Silver (Neutral)',    type: 'silver', side: 'back', x: 80, y: 37 },
+          { id: 'silver_bot', label: 'Bottom Silver (Neutral)', type: 'silver', side: 'back', x: 80, y: 56 },
+          { id: 'ground',     label: 'Green Ground Screw',      type: 'green',  side: 'back', x: 78, y: 78 }
+        ]
+      },
+      gfci: {
+        name: 'GFCI Outlet',
+        frontImg: './images/GFCI Front.png',
+        backImg: './images/GFCI Back.png',
+        terminals: [
+          { id: 'line_hot', label: 'LINE Hot (Brass)',      type: 'brass',  side: 'back', x: 19, y: 33 },
+          { id: 'line_neu', label: 'LINE Neutral (Silver)', type: 'silver', side: 'back', x: 81, y: 33 },
+          { id: 'load_hot', label: 'LOAD Hot (Brass)',      type: 'brass',  side: 'back', x: 19, y: 65 },
+          { id: 'load_neu', label: 'LOAD Neutral (Silver)', type: 'silver', side: 'back', x: 81, y: 65 },
+          { id: 'ground',   label: 'Green Ground Screw',    type: 'green',  side: 'back', x: 70, y: 83 }
+        ]
+      },
+      switch1: {
+        name: 'Single-Pole Switch',
+        frontImg: './images/Switch Front.png',
+        backImg: './images/Switch Back.png',
+        terminals: [
+          { id: 'brass_top', label: 'Top Brass Screw',    type: 'brass', side: 'back', x: 80, y: 36 },
+          { id: 'brass_bot', label: 'Bottom Brass Screw', type: 'brass', side: 'back', x: 80, y: 62 },
+          { id: 'ground',    label: 'Green Ground Screw', type: 'green', side: 'back', x: 22, y: 78 }
+        ]
+      },
+      switch3: {
+        name: '3-Way Switch',
+        frontImg: './images/3 way switch.png',
+        backImg: './images/3 way switch Back.png',
+        terminals: [
+          { id: 'trav_1', label: 'Brass Traveler 1',   type: 'brass', side: 'back', x: 20, y: 36 },
+          { id: 'trav_2', label: 'Brass Traveler 2',   type: 'brass', side: 'back', x: 80, y: 36 },
+          { id: 'common', label: 'Black Common Screw', type: 'black', side: 'back', x: 20, y: 64 },
+          { id: 'ground', label: 'Green Ground Screw', type: 'green', side: 'back', x: 78, y: 78 }
+        ]
+      },
+      switch4: {
+        name: '4-Way Switch',
+        frontImg: './images/4 way switch.png',
+        backImg: './images/4 way switch Back.png',
+        terminals: [
+          { id: 'in_1',   label: 'Top Left Dark (In 1)',     type: 'black', side: 'back', x: 20, y: 34 },
+          { id: 'in_2',   label: 'Top Right Dark (In 2)',    type: 'black', side: 'back', x: 80, y: 34 },
+          { id: 'out_1',  label: 'Bottom Left Brass (Out 1)',type: 'brass', side: 'back', x: 20, y: 62 },
+          { id: 'out_2',  label: 'Bottom Right Brass (Out 2)',type:'brass', side: 'back', x: 80, y: 62 },
+          { id: 'ground', label: 'Green Ground Screw',       type: 'green', side: 'back', x: 22, y: 80 }
+        ]
+      },
+      light: {
+        name: 'Porcelain Lampholder',
+        frontImg: './images/Lampholder.jpg',
+        backImg: './images/Lampholder Back.jpg',
+        terminals: [
+          { id: 'brass',  label: 'Brass Screw (Hot)',      type: 'brass',  side: 'back', x: 50, y: 33 },
+          { id: 'silver', label: 'Silver Screw (Neutral)', type: 'silver', side: 'back', x: 55, y: 65 },
+          { id: 'ground', label: 'Green Ground Screw',     type: 'green',  side: 'back', x: 24, y: 50 }
+        ]
+      }
+    };
+    // __CALIBRATION_DATA_END__
+
+    let DEVICE_CONFIG = JSON.parse(JSON.stringify(DEFAULT_DEVICE_CONFIG));
+    try {
+      const saved = localStorage.getItem('electrical_sim_calibration_v2');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        Object.keys(DEFAULT_DEVICE_CONFIG).forEach(k => {
+          if (parsed[k]) DEVICE_CONFIG[k] = parsed[k];
+        });
+      }
+    } catch (e) {}
+
+    const uploadedPreviews = {};
+
+    const WIRE_COLORS = {
+      black: { name: 'Black', hex: '#171717', stroke: '#111827' },
+      white: { name: 'White', hex: '#ffffff', stroke: '#f8fafc' },
+      red:   { name: 'Red',   hex: '#dc2626', stroke: '#dc2626' },
+      green: { name: 'Green', hex: '#16a34a', stroke: '#16a34a' }
+    };
+
+    const LABS = {
+      lab1: {
+        id: 'lab1',
+        title: 'Lab 1: Standard Duplex Outlet (15A 120V)',
+        objective: 'Wire the 120V Breaker Feed to the Duplex Outlet with proper polarity and grounding. Flip the breaker ON and plug in the NEC Outlet Tester.',
+        components: [
+          { id: 'breaker', type: 'breaker', label: '15A Breaker Panel' },
+          { id: 'outlet1', type: 'outlet',  label: 'Duplex Outlet' }
+        ]
+      },
+      lab2: {
+        id: 'lab2',
+        title: 'Lab 2: Single-Pole Switched Light',
+        objective: 'Wire the 120V Breaker Feed through the Single-Pole Switch to control the Lampholder. Remember: always switch the Hot conductor!',
+        components: [
+          { id: 'breaker', type: 'breaker', label: '15A Breaker Panel' },
+          { id: 'sw1',     type: 'switch1', label: 'Single-Pole Switch' },
+          { id: 'light1',  type: 'light',   label: 'Lampholder' }
+        ]
+      },
+      lab3: {
+        id: 'lab3',
+        title: 'Lab 3: Outlet + Switched Light',
+        objective: 'Wire the Duplex Outlet to remain ALWAYS HOT while the Single-Pole Switch independently controls the Lampholder.',
+        components: [
+          { id: 'breaker', type: 'breaker', label: '15A Breaker Panel' },
+          { id: 'outlet1', type: 'outlet',  label: 'Always-Hot Outlet' },
+          { id: 'sw1',     type: 'switch1', label: 'Single-Pole Switch' },
+          { id: 'light1',  type: 'light',   label: 'Lampholder' }
+        ]
+      },
+      lab4: {
+        id: 'lab4',
+        title: 'Lab 4: GFCI Outlet (LINE/LOAD Protection)',
+        objective: 'Connect power to the GFCI LINE terminals, then feed the downstream Duplex Outlet from the GFCI LOAD terminals. Verify that pressing GFCI TEST cuts power to both outlets.',
+        components: [
+          { id: 'breaker', type: 'breaker', label: '15A Breaker Panel' },
+          { id: 'gfci1',   type: 'gfci',    label: 'GFCI Outlet' },
+          { id: 'outlet1', type: 'outlet',  label: 'Downstream Outlet' }
+        ]
+      },
+      lab5: {
+        id: 'lab5',
+        title: 'Lab 5: 3-Way Switch Circuit',
+        objective: 'Wire two 3-Way Switches so either switch independently turns the Lampholder ON or OFF. Connect Hot to one Black Common, Light to the other Black Common, and link the Brass Travelers.',
+        components: [
+          { id: 'breaker', type: 'breaker', label: '15A Breaker Panel' },
+          { id: 'sw3a',    type: 'switch3', label: '3-Way Switch A' },
+          { id: 'sw3b',    type: 'switch3', label: '3-Way Switch B' },
+          { id: 'light1',  type: 'light',   label: 'Lampholder' }
+        ]
+      },
+      lab6: {
+        id: 'lab6',
+        title: 'Lab 6: 4-Way Switch Circuit',
+        objective: 'Wire a 3-Way, 4-Way, and 3-Way switch in series so flipping ANY of the three switches toggles the Lampholder ON or OFF.',
+        components: [
+          { id: 'breaker', type: 'breaker', label: '15A Breaker Panel' },
+          { id: 'sw3a',    type: 'switch3', label: '3-Way Switch A' },
+          { id: 'sw4',     type: 'switch4', label: '4-Way Switch' },
+          { id: 'sw3b',    type: 'switch3', label: '3-Way Switch B' },
+          { id: 'light1',  type: 'light',   label: 'Lampholder' }
+        ]
+      },
+      sandbox: {
+        id: 'sandbox',
+        title: 'Sandbox Mode (Build Freely)',
+        objective: 'Add or remove any combination of devices on the mock wall to practice custom residential wiring circuits.',
+        components: [
+          { id: 'breaker', type: 'breaker', label: '15A Breaker Panel' },
+          { id: 'outlet1', type: 'outlet',  label: 'Duplex Outlet' },
+          { id: 'sw1',     type: 'switch1', label: 'Single-Pole Switch' },
+          { id: 'light1',  type: 'light',   label: 'Lampholder' }
+        ]
+      }
+    };
+
+    /*************************************************************************
+     * 2. APPLICATION STATE
+     *************************************************************************/
+    let state = {
+      activeLabId: 'lab1',
+      components: [],
+      breakerState: 'OFF', // 'OFF' | 'ON' | 'TRIPPED'
+      switchStates: {},
+      gfciTripped: {},
+      outletTabs: {},
+      wires: [],
+      selectedColor: 'black',
+      pendingWire: null,
+      examMode: false,
+      testerCompId: null,
+      inspectorCompId: null,
+      inspectorSide: 'back', // 'front' | 'back'
+      inspectorZoom: 'fit',  // 'fit' | '0.75' | '1' | '1.25'
+      simResult: { shortCircuit: false, litLights: {}, lightPolarityOk: {}, outletResults: {}, gfciStatus: {} }
+    };
+
+    let wireIdCounter = 1;
+    let sandboxCounter = 10;
+
+    /*************************************************************************
+     * 3. DETAILED FRONT & REAR BUILT-IN SVG ILLUSTRATIONS (EXPLICIT VIEWBOX)
+     *************************************************************************/
+    function getFallbackSVG(type, side, isLit = false) {
+      const cls = 'device-svg';
+      if (type === 'breaker') {
+        if (side === 'front') {
+          return `<svg viewBox="0 0 240 340" class="${cls}">
+            <rect x="18" y="14" width="204" height="312" rx="14" fill="#334155" stroke="#1e293b" stroke-width="6"/>
+            <rect x="36" y="34" width="168" height="72" rx="8" fill="#1e293b"/>
+            <text x="120" y="64" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="800">15A 120V BREAKER</text>
+            <text x="120" y="86" text-anchor="middle" fill="#94a3b8" font-size="11">FRONT PANEL</text>
+            <rect x="65" y="135" width="110" height="120" rx="10" fill="#0f172a" stroke="#475569" stroke-width="3"/>
+            <rect x="85" y="165" width="70" height="44" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+            <text x="120" y="192" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="800">15A</text>
+            <text x="120" y="295" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">Flip to Rear View to Wire</text>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 240 340" class="${cls}">
+          <rect x="18" y="14" width="204" height="312" rx="14" fill="#334155" stroke="#1e293b" stroke-width="6"/>
+          <rect x="34" y="32" width="172" height="96" rx="8" fill="#1e293b"/>
+          <text x="120" y="68" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="800">120V 15A FEED</text>
+          <text x="120" y="92" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">PANEL BUS TERMINALS</text>
+          <rect x="38" y="155" width="48" height="135" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+          <rect x="96" y="155" width="48" height="135" rx="8" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="154" y="155" width="48" height="135" rx="8" fill="#15803d" stroke="#86efac" stroke-width="2"/>
+          <text x="62" y="182" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">L1 HOT</text>
+          <text x="120" y="182" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">NEU</text>
+          <text x="178" y="182" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">GND</text>
+          <text x="62" y="274" text-anchor="middle" fill="#94a3b8" font-size="10">120V</text>
+          <text x="120" y="274" text-anchor="middle" fill="#475569" font-size="10">0V</text>
+          <text x="178" y="274" text-anchor="middle" fill="#dcfce7" font-size="10">EGC</text>
+        </svg>`;
+      }
+
+      if (type === 'outlet') {
+        if (side === 'front') {
+          return `<svg viewBox="0 0 220 360" class="${cls}">
+            <path d="M75 10 h70 v38 h-70 z M75 312 h70 v38 h-70 z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+            <circle cx="110" cy="28" r="8" fill="#94a3b8"/><circle cx="110" cy="332" r="8" fill="#94a3b8"/>
+            <rect x="46" y="46" width="128" height="268" rx="18" fill="#fefce8" stroke="#94a3b8" stroke-width="4"/>
+            <g transform="translate(110,114)">
+              <circle r="46" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+              <rect x="-23" y="-22" width="7" height="28" rx="2" fill="#0f172a"/>
+              <rect x="16" y="-19" width="7" height="22" rx="2" fill="#0f172a"/>
+              <path d="M-7 24 v-10 a7 7 0 0 1 14 0 v10 z" fill="#0f172a"/>
+            </g>
+            <circle cx="110" cy="180" r="6" fill="#475569"/>
+            <g transform="translate(110,246)">
+              <circle r="46" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+              <rect x="-23" y="-22" width="7" height="28" rx="2" fill="#0f172a"/>
+              <rect x="16" y="-19" width="7" height="22" rx="2" fill="#0f172a"/>
+              <path d="M-7 24 v-10 a7 7 0 0 1 14 0 v10 z" fill="#0f172a"/>
+            </g>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 220 360" class="${cls}">
+          <path d="M75 10 h70 v38 h-70 z M75 312 h70 v38 h-70 z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+          <circle cx="110" cy="28" r="8" fill="#94a3b8"/><circle cx="110" cy="332" r="8" fill="#94a3b8"/>
+          <rect x="44" y="46" width="132" height="268" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>
+          <rect x="36" y="120" width="10" height="96" rx="2" fill="#ca8a04"/>
+          <rect x="174" y="120" width="10" height="96" rx="2" fill="#cbd5e1"/>
+          <text x="110" y="84" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="800">15A 125V REAR</text>
+          <text x="76" y="168" text-anchor="middle" fill="#facc15" font-size="10" font-weight="800">HOT</text>
+          <text x="76" y="182" text-anchor="middle" fill="#fde047" font-size="9">BRASS</text>
+          <text x="144" y="168" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="800">WHITE</text>
+          <text x="144" y="182" text-anchor="middle" fill="#cbd5e1" font-size="9">SILVER</text>
+          <rect x="74" y="232" width="72" height="16" rx="3" fill="#0f172a" stroke="#475569"/>
+          <text x="110" y="243" text-anchor="middle" fill="#94a3b8" font-size="8" font-weight="700">STRIP GAUGE</text>
+          <text x="135" y="284" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="800">GND</text>
+        </svg>`;
+      }
+
+      if (type === 'gfci') {
+        if (side === 'front') {
+          return `<svg viewBox="0 0 220 360" class="${cls}">
+            <path d="M75 8 h70 v32 h-70 z M75 320 h70 v32 h-70 z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+            <rect x="38" y="38" width="144" height="284" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="4"/>
+            <g transform="translate(110,90)">
+              <rect x="-24" y="-14" width="7" height="22" fill="#0f172a"/>
+              <rect x="17" y="-12" width="7" height="18" fill="#0f172a"/>
+              <path d="M-6 20 v-8 a6 6 0 0 1 12 0 v8 z" fill="#0f172a"/>
+            </g>
+            <rect x="76" y="146" width="68" height="26" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+            <text x="110" y="163" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">RESET</text>
+            <rect x="76" y="180" width="68" height="26" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+            <text x="110" y="197" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">TEST</text>
+            <circle cx="156" cy="193" r="4" fill="#22c55e"/>
+            <g transform="translate(110,266)">
+              <rect x="-24" y="-14" width="7" height="22" fill="#0f172a"/>
+              <rect x="17" y="-12" width="7" height="18" fill="#0f172a"/>
+              <path d="M-6 20 v-8 a6 6 0 0 1 12 0 v8 z" fill="#0f172a"/>
+            </g>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 220 360" class="${cls}">
+          <path d="M75 8 h70 v32 h-70 z M75 320 h70 v32 h-70 z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+          <rect x="38" y="38" width="144" height="284" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>
+          <rect x="52" y="92" width="116" height="54" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+          <text x="110" y="115" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="800">◄ LINE ►</text>
+          <text x="110" y="135" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">HOT | WHITE</text>
+          <rect x="52" y="208" width="116" height="54" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+          <text x="110" y="231" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="800">◄ LOAD ►</text>
+          <text x="110" y="251" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">HOT | WHITE</text>
+          <text x="110" y="302" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="800">GROUND</text>
+        </svg>`;
+      }
+
+      if (type === 'switch1' || type === 'switch3' || type === 'switch4') {
+        const title = type === 'switch1' ? '1-POLE' : type === 'switch3' ? '3-WAY' : '4-WAY';
+        if (side === 'front') {
+          return `<svg viewBox="0 0 220 360" class="${cls}">
+            <path d="M75 10 h70 v38 h-70 z M75 312 h70 v38 h-70 z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+            <circle cx="110" cy="28" r="8" fill="#94a3b8"/><circle cx="110" cy="332" r="8" fill="#94a3b8"/>
+            <rect x="54" y="54" width="112" height="252" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="4"/>
+            <rect x="82" y="114" width="56" height="132" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/>
+            <rect x="94" y="142" width="32" height="76" rx="4" fill="#fefce8" stroke="#64748b" stroke-width="2"/>
+            ${type === 'switch1' ? '<text x="110" y="135" text-anchor="middle" fill="#475569" font-size="10" font-weight="800">ON</text><text x="110" y="236" text-anchor="middle" fill="#475569" font-size="10" font-weight="800">OFF</text>' : ''}
+            <text x="110" y="92" text-anchor="middle" fill="#334155" font-size="12" font-weight="800">${title}</text>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 220 360" class="${cls}">
+          <path d="M75 10 h70 v38 h-70 z M75 312 h70 v38 h-70 z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/>
+          <rect x="48" y="54" width="124" height="252" rx="10" fill="#1e293b" stroke="#0f172a" stroke-width="4"/>
+          <text x="110" y="90" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="800">${title} REAR</text>
+          ${type === 'switch3' ? '<text x="110" y="138" text-anchor="middle" fill="#facc15" font-size="10" font-weight="700">◄ TRAVELERS ►</text><text x="72" y="235" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="800">COMMON</text>' : ''}
+          ${type === 'switch4' ? '<text x="110" y="128" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="800">◄ IN (DARK) ►</text><text x="110" y="232" text-anchor="middle" fill="#facc15" font-size="10" font-weight="800">◄ OUT (BRASS) ►</text>' : ''}
+          ${type === 'switch1' ? '<text x="110" y="182" text-anchor="middle" fill="#facc15" font-size="10" font-weight="700">SWITCHED HOT →</text>' : ''}
+          <text x="110" y="286" text-anchor="middle" fill="#4ade80" font-size="10" font-weight="800">GROUND</text>
+        </svg>`;
+      }
+
+      // Porcelain Lampholder
+      if (side === 'front') {
+        return `<svg viewBox="0 0 300 300" class="${cls}">
+          <circle cx="150" cy="150" r="130" fill="#f8fafc" stroke="#cbd5e1" stroke-width="8"/>
+          <circle cx="150" cy="150" r="88" fill="#e2e8f0" stroke="#94a3b8" stroke-width="4"/>
+          <circle cx="150" cy="150" r="56" fill="${isLit ? '#fde047' : '#cbd5e1'}" stroke="${isLit ? '#eab308' : '#64748b'}" stroke-width="5"/>
+          <circle cx="150" cy="150" r="24" fill="${isLit ? '#fef9c3' : '#94a3b8'}"/>
+          <text x="150" y="46" text-anchor="middle" fill="#475569" font-size="12" font-weight="800">LAMPHOLDER FRONT</text>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 300 300" class="${cls}">
+        <circle cx="150" cy="150" r="130" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="8"/>
+        <circle cx="150" cy="150" r="86" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/>
+        <text x="150" y="54" text-anchor="middle" fill="#334155" font-size="12" font-weight="800">LAMPHOLDER REAR</text>
+        <rect x="114" y="78" width="72" height="42" rx="6" fill="#ca8a04" opacity="0.35" stroke="#a16207"/>
+        <text x="150" y="132" text-anchor="middle" fill="#a16207" font-size="10" font-weight="800">HOT (BRASS)</text>
+        <rect x="126" y="172" width="72" height="42" rx="6" fill="#94a3b8" opacity="0.45" stroke="#475569"/>
+        <text x="162" y="228" text-anchor="middle" fill="#334155" font-size="10" font-weight="800">NEU (SILVER)</text>
+      </svg>`;
+    }
+
+    function getDeviceImgSrc(type, side) {
+      const key = `${type}_${side}`;
+      if (uploadedPreviews[key]) return uploadedPreviews[key];
+      return side === 'front' ? DEVICE_CONFIG[type].frontImg : DEVICE_CONFIG[type].backImg;
+    }
+
+    /**
+     * Mounts the strictly constrained SVG fallback + optional real <img> into a .device-media-frame.
+     * SVG is always visible first (never 0x0 or blank); only if <img> loads with naturalWidth > 0
+     * do we swap to show the real photo!
+     */
+    function mountDeviceMedia(frameEl, type, side, isLit = false) {
+      frameEl.innerHTML = '';
+
+      // 1. Always render crisp SVG fallback first
+      const svgWrapper = document.createElement('div');
+      svgWrapper.innerHTML = getFallbackSVG(type, side, isLit);
+      const svgEl = svgWrapper.firstElementChild;
+      frameEl.appendChild(svgEl);
+
+      // 2. Attempt to load real photo if configured
+      const src = getDeviceImgSrc(type, side);
+      if (src) {
+        const img = document.createElement('img');
+        img.className = 'device-photo';
+        img.alt = `${DEVICE_CONFIG[type].name} ${side}`;
+        img.style.display = 'none';
+        img.onload = () => {
+          if (img.complete && img.naturalWidth > 0) {
+            svgEl.style.display = 'none';
+            img.style.display = 'block';
+          }
+        };
+        img.onerror = () => {
+          img.style.display = 'none';
+          svgEl.style.display = 'block';
+        };
+        img.src = src;
+        frameEl.appendChild(img);
+      }
+
+      // 3. Hotspots overlay container
+      const hotspotsLayer = document.createElement('div');
+      hotspotsLayer.className = 'hotspots-layer';
+      frameEl.appendChild(hotspotsLayer);
+      return hotspotsLayer;
+    }
+
+    /*************************************************************************
+     * 4. REAL 120V NEC CIRCUIT SIMULATION ENGINE
+     *************************************************************************/
+    function evaluateCircuit(overrideBreakerOn = null, overrideSwitches = null, overrideGfciTripped = null) {
+      const isPowerOn = overrideBreakerOn !== null ? overrideBreakerOn : (state.breakerState === 'ON');
+      const swStates = overrideSwitches !== null ? overrideSwitches : state.switchStates;
+      const gfciTripStates = overrideGfciTripped !== null ? overrideGfciTripped : state.gfciTripped;
+
+      const result = {
+        shortCircuit: false,
+        litLights: {},
+        lightPolarityOk: {},
+        outletResults: {},
+        gfciStatus: {}
+      };
+
+      if (!isPowerOn) {
+        state.components.forEach(c => {
+          if (c.type === 'light') result.litLights[c.id] = false;
+          if (c.type === 'outlet' || c.type === 'gfci') {
+            result.outletResults[c.id] = { code: 'OPEN_HOT', label: 'NO POWER / OFF', detail: 'Breaker is OFF or no 120V power.', leds: [0, 0, 0] };
+          }
+          if (c.type === 'gfci') {
+            result.gfciStatus[c.id] = { powered: false, tripped: !!gfciTripStates[c.id], miswiredLineLoad: false };
+          }
+        });
+        return result;
+      }
+
+      const buildAdj = (activeGfciIds) => {
+        const adj = {};
+        const addEdge = (u, v) => {
+          if (!adj[u]) adj[u] = new Set();
+          if (!adj[v]) adj[v] = new Set();
+          adj[u].add(v);
+          adj[v].add(u);
+        };
+
+        state.wires.forEach(w => addEdge(`${w.fromComp}:${w.fromTerm}`, `${w.toComp}:${w.toTerm}`));
+
+        state.components.forEach(c => {
+          if (c.type === 'outlet') {
+            const tabs = state.outletTabs[c.id] || { hot: true, neu: true };
+            if (tabs.hot) addEdge(`${c.id}:brass_top`, `${c.id}:brass_bot`);
+            if (tabs.neu) addEdge(`${c.id}:silver_top`, `${c.id}:silver_bot`);
+          } else if (c.type === 'switch1') {
+            if (swStates[c.id]) addEdge(`${c.id}:brass_top`, `${c.id}:brass_bot`);
+          } else if (c.type === 'switch3') {
+            if (swStates[c.id]) addEdge(`${c.id}:common`, `${c.id}:trav_1`);
+            else addEdge(`${c.id}:common`, `${c.id}:trav_2`);
+          } else if (c.type === 'switch4') {
+            if (swStates[c.id]) {
+              addEdge(`${c.id}:in_1`, `${c.id}:out_1`);
+              addEdge(`${c.id}:in_2`, `${c.id}:out_2`);
+            } else {
+              addEdge(`${c.id}:in_1`, `${c.id}:out_2`);
+              addEdge(`${c.id}:in_2`, `${c.id}:out_1`);
+            }
+          } else if (c.type === 'gfci' && activeGfciIds.has(c.id)) {
+            addEdge(`${c.id}:line_hot`, `${c.id}:load_hot`);
+            addEdge(`${c.id}:line_neu`, `${c.id}:load_neu`);
+          }
+        });
+        return adj;
+      };
+
+      const getReachable = (adj, start) => {
+        const vis = new Set([start]);
+        const q = [start];
+        while (q.length) {
+          const curr = q.shift();
+          if (adj[curr]) {
+            adj[curr].forEach(n => { if (!vis.has(n)) { vis.add(n); q.push(n); } });
+          }
+        }
+        return vis;
+      };
+
+      const activeGfcis = new Set();
+      let changed = true;
+      let adj, hotSet, neutralSet, groundSet;
+
+      while (changed) {
+        changed = false;
+        adj = buildAdj(activeGfcis);
+        hotSet = getReachable(adj, 'breaker:hot');
+        neutralSet = getReachable(adj, 'breaker:neutral');
+        groundSet = getReachable(adj, 'breaker:ground');
+
+        if (hotSet.has('breaker:neutral') || hotSet.has('breaker:ground')) {
+          result.shortCircuit = true;
+          return result;
+        }
+
+        state.components.forEach(c => {
+          if (c.type === 'gfci' && !activeGfcis.has(c.id)) {
+            const linePowered = (hotSet.has(`${c.id}:line_hot`) && neutralSet.has(`${c.id}:line_neu`)) ||
+                                (hotSet.has(`${c.id}:line_neu`) && neutralSet.has(`${c.id}:line_hot`));
+            if (linePowered && !gfciTripStates[c.id]) {
+              activeGfcis.add(c.id);
+              changed = true;
+            }
+          }
+        });
+      }
+
+      if (hotSet.has('breaker:neutral') || hotSet.has('breaker:ground')) {
+        result.shortCircuit = true;
+        return result;
+      }
+
+      // Evaluate Lights
+      state.components.forEach(c => {
+        if (c.type === 'light') {
+          const bHot = hotSet.has(`${c.id}:brass`), sHot = hotSet.has(`${c.id}:silver`);
+          const bNeu = neutralSet.has(`${c.id}:brass`), sNeu = neutralSet.has(`${c.id}:silver`);
+          if ((bHot && sNeu) || (sHot && bNeu)) {
+            result.litLights[c.id] = true;
+            result.lightPolarityOk[c.id] = (bHot && sNeu);
+          } else {
+            result.litLights[c.id] = false;
+            result.lightPolarityOk[c.id] = false;
+          }
+        }
+      });
+
+      // Evaluate Outlets & GFCIs
+      state.components.forEach(c => {
+        if (c.type === 'outlet') {
+          const bHot = hotSet.has(`${c.id}:brass_top`) || hotSet.has(`${c.id}:brass_bot`);
+          const bNeu = neutralSet.has(`${c.id}:brass_top`) || neutralSet.has(`${c.id}:brass_bot`);
+          const bGnd = groundSet.has(`${c.id}:brass_top`) || groundSet.has(`${c.id}:brass_bot`);
+          const sHot = hotSet.has(`${c.id}:silver_top`) || hotSet.has(`${c.id}:silver_bot`);
+          const sNeu = neutralSet.has(`${c.id}:silver_top`) || neutralSet.has(`${c.id}:silver_bot`);
+          const gHot = hotSet.has(`${c.id}:ground`), gGnd = groundSet.has(`${c.id}:ground`);
+          result.outletResults[c.id] = diagnoseOutlet(bHot, bNeu, bGnd, sHot, sNeu, gHot, gGnd);
+        } else if (c.type === 'gfci') {
+          const lHot = hotSet.has(`${c.id}:line_hot`), lNeu = neutralSet.has(`${c.id}:line_neu`);
+          const loadHot = hotSet.has(`${c.id}:load_hot`), loadNeu = neutralSet.has(`${c.id}:load_neu`);
+          const miswired = !lHot && !lNeu && (loadHot || loadNeu);
+          const isTripped = !!gfciTripStates[c.id];
+          const isActive = activeGfcis.has(c.id);
+
+          result.gfciStatus[c.id] = { powered: isActive, tripped: isTripped, miswiredLineLoad: miswired };
+
+          if (miswired) {
+            result.outletResults[c.id] = { code: 'GFCI_MISWIRED', label: 'LINE/LOAD REVERSED', detail: 'Power is connected to LOAD instead of LINE. GFCI cannot reset!', leds: [0, 0, 1] };
+          } else if (isTripped) {
+            result.outletResults[c.id] = { code: 'GFCI_TRIPPED', label: 'GFCI TRIPPED', detail: 'GFCI is tripped. Press RESET on the GFCI face to restore power.', leds: [0, 0, 0] };
+          } else if (!isActive) {
+            result.outletResults[c.id] = { code: 'OPEN_HOT', label: 'OPEN HOT / NO LINE', detail: 'No 120V power detected at GFCI LINE terminals.', leds: [0, 0, 0] };
+          } else {
+            const bHot = hotSet.has(`${c.id}:line_hot`), bNeu = neutralSet.has(`${c.id}:line_hot`), bGnd = groundSet.has(`${c.id}:line_hot`);
+            const sHot = hotSet.has(`${c.id}:line_neu`), sNeu = neutralSet.has(`${c.id}:line_neu`);
+            const gHot = hotSet.has(`${c.id}:ground`), gGnd = groundSet.has(`${c.id}:ground`);
+            result.outletResults[c.id] = diagnoseOutlet(bHot, bNeu, bGnd, sHot, sNeu, gHot, gGnd);
+          }
+        }
+      });
+
+      return result;
+    }
+
+    function diagnoseOutlet(bHot, bNeu, bGnd, sHot, sNeu, gHot, gGnd) {
+      if (bHot && sNeu && gGnd) return { code: 'CORRECT', label: 'CORRECT', detail: 'Hot, Neutral, and Ground are properly wired.', leds: [1, 1, 0] };
+      if (bHot && sNeu && !gGnd) return { code: 'OPEN_GROUND', label: 'OPEN GROUND', detail: 'Hot and Neutral OK, but Equipment Ground is missing.', leds: [0, 1, 0] };
+      if (bHot && !sNeu && gGnd) return { code: 'OPEN_NEUTRAL', label: 'OPEN NEUTRAL', detail: 'Hot and Ground OK, but Neutral return is open.', leds: [1, 0, 0] };
+      if (sHot && bNeu) return { code: 'HOT_NEU_REV', label: 'HOT / NEUTRAL REVERSED', detail: 'Reversed Polarity: Hot is on Silver, Neutral is on Brass.', leds: [1, 0, 1] };
+      if (gHot && (bGnd || bNeu)) return { code: 'HOT_GND_REV', label: 'HOT / GROUND REVERSED', detail: 'DANGER: Hot wire is connected to the Ground terminal!', leds: [0, 1, 1] };
+      if (!bHot && !sHot && !gHot) return { code: 'OPEN_HOT', label: 'OPEN HOT', detail: 'No 120V Hot power detected at receptacle.', leds: [0, 0, 0] };
+      return { code: 'MISWIRED', label: 'MISWIRED / FAULT', detail: 'Check Hot, Neutral, and Ground connections.', leds: [0, 0, 1] };
+    }
+
+    function runSimulationAndUpdateUI() {
+      const res = evaluateCircuit();
+      if (res.shortCircuit && state.breakerState === 'ON') {
+        state.breakerState = 'TRIPPED';
+        state.simResult = evaluateCircuit(false);
+        state.simResult.shortCircuit = true;
+      } else {
+        state.simResult = res;
+      }
+      renderWall();
+      updateDiagnosticBar();
+    }
+
+    /*************************************************************************
+     * 5. WALL RENDERING, SVG WIRES & DIAGNOSTIC BAR
+     *************************************************************************/
+    function renderWall() {
+      const lab = LABS[state.activeLabId];
+      document.getElementById('labTitle').textContent = lab.title;
+      document.getElementById('labObjective').textContent = lab.objective;
+      document.getElementById('sandboxControls').classList.toggle('hidden', state.activeLabId !== 'sandbox');
+
+      const layer = document.getElementById('wallComponentsLayer');
+      layer.innerHTML = '';
+
+      state.components.forEach(comp => {
+        const wireCount = state.wires.filter(w => w.fromComp === comp.id || w.toComp === comp.id).length;
+        const card = document.createElement('div');
+        card.className = 'flex flex-col items-center gap-2 relative';
+        card.dataset.compId = comp.id;
+
+        if (comp.type === 'breaker') {
+          const isOn = state.breakerState === 'ON';
+          const isTripped = state.breakerState === 'TRIPPED';
+          card.innerHTML = `
+            <div class="bg-slate-700 border-4 border-slate-800 rounded-xl p-3 w-44 shadow-xl flex flex-col items-center gap-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-300 bg-slate-800 px-2 py-0.5 rounded w-full text-center">120V 15A Panel</div>
+              <button data-action="toggle-breaker" class="w-full py-2 px-3 rounded-lg font-extrabold text-xs uppercase border-2 transition cursor-pointer flex items-center justify-between ${
+                isOn ? 'bg-emerald-600 border-emerald-400 text-white' :
+                isTripped ? 'bg-red-600 border-red-400 text-white trip-pulse' :
+                'bg-slate-900 border-slate-600 text-slate-300 hover:border-slate-400'
+              }">
+                <span>15A</span><span>${isOn ? 'ON' : isTripped ? 'TRIPPED!' : 'OFF'}</span>
+              </button>
+              ${isTripped ? `<div class="text-[10px] font-bold text-red-300 text-center leading-tight">Dead short! Fix wiring &amp; click to reset.</div>` : ''}
+              <button data-inspect="${comp.id}" class="w-full bg-slate-900 hover:bg-slate-800 border-2 border-amber-500/70 rounded-lg p-2 text-center transition cursor-pointer">
+                <div class="flex justify-center gap-2 mb-1">
+                  <span class="w-3 h-3 rounded-full bg-neutral-950 border border-amber-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-white border border-slate-400"></span>
+                  <span class="w-3 h-3 rounded-full bg-green-500 border border-green-300"></span>
+                </div>
+                <div class="text-xs font-bold text-amber-400">Inspect / Wire</div>
+                <div class="text-[10px] text-slate-400">${wireCount} wire${wireCount===1?'':'s'}</div>
+              </button>
+            </div>
+            <span class="text-xs font-bold text-slate-900 bg-white/95 px-2.5 py-0.5 rounded-full shadow">${comp.label}</span>
+          `;
+        } else {
+          const isLit = comp.type === 'light' && !!state.simResult.litLights[comp.id];
+          const isTesterHere = state.testerCompId === comp.id;
+          const boxShape = comp.type === 'light' ? 'rounded-full w-32 h-32' : 'rounded-xl w-32 h-44';
+
+          let extraControls = '';
+          if (comp.type === 'outlet') {
+            extraControls = `<button data-tester="${comp.id}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg shadow cursor-pointer transition ${
+              isTesterHere ? 'bg-amber-400 text-slate-950 ring-2 ring-slate-900' : 'bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300'
+            }">🔌 ${isTesterHere ? 'Tester Attached' : 'Plug In Tester'}</button>`;
+          } else if (comp.type === 'gfci') {
+            const gs = state.simResult.gfciStatus[comp.id] || { powered: false, tripped: false };
+            extraControls = `
+              <div class="flex items-center gap-1">
+                <button data-gfci-test="${comp.id}" class="bg-slate-800 hover:bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded cursor-pointer">TEST</button>
+                <button data-gfci-reset="${comp.id}" class="bg-slate-800 hover:bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded cursor-pointer">RESET</button>
+                <span class="w-2.5 h-2.5 rounded-full border border-slate-900 ${gs.powered ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : gs.tripped ? 'bg-red-500' : 'bg-slate-500'}" title="GFCI Status LED"></span>
+              </div>
+              <button data-tester="${comp.id}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg shadow cursor-pointer transition ${
+                isTesterHere ? 'bg-amber-400 text-slate-950 ring-2 ring-slate-900' : 'bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300'
+              }">🔌 ${isTesterHere ? 'Tester Attached' : 'Plug In Tester'}</button>
+            `;
+          } else if (comp.type === 'switch1' || comp.type === 'switch3' || comp.type === 'switch4') {
+            const isUp = !!state.switchStates[comp.id];
+            const txt = comp.type === 'switch1' ? (isUp ? 'ON' : 'OFF') : (isUp ? 'UP' : 'DOWN');
+            extraControls = `<button data-toggle-switch="${comp.id}" class="text-[11px] font-bold px-3 py-1 rounded-lg shadow cursor-pointer border ${
+              isUp ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-400' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600'
+            }">Flip: ${txt}</button>`;
+          } else if (comp.type === 'light') {
+            extraControls = `<span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isLit ? 'bg-yellow-400 text-slate-950 shadow' : 'bg-slate-700 text-slate-300'}">${isLit ? '💡 LIT (120V)' : 'OFF'}</span>`;
+          }
+
+          const removeBtn = state.activeLabId === 'sandbox'
+            ? `<button data-remove-comp="${comp.id}" class="absolute -top-2 -left-2 bg-red-600 hover:bg-red-500 text-white text-[10px] font-bold w-5 h-5 rounded-full shadow cursor-pointer z-30" title="Remove device">✕</button>`
+            : '';
+
+          card.innerHTML = `
+            <div data-inspect="${comp.id}" class="junction-box ${boxShape} p-2 flex items-center justify-center cursor-pointer hover:ring-4 hover:ring-amber-400 transition relative">
+              ${removeBtn}
+              <div class="wall-thumb w-full h-full flex items-center justify-center overflow-hidden ${isLit ? 'bulb-glow' : ''}"></div>
+              <span class="absolute -top-2 -right-2 bg-slate-900 text-amber-400 border border-amber-500 text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow">${wireCount}w</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              <span class="text-xs font-bold text-slate-900 bg-white/95 px-2.5 py-0.5 rounded-full shadow">${comp.label}</span>
+              ${extraControls}
+            </div>
+          `;
+
+          // Populate wall thumbnail cleanly (SVG fallback + optional photo)
+          const thumbEl = card.querySelector('.wall-thumb');
+          const svgWrap = document.createElement('div');
+          svgWrap.className = 'w-full h-full flex items-center justify-center';
+          svgWrap.innerHTML = getFallbackSVG(comp.type, 'front', isLit);
+          const svgNode = svgWrap.firstElementChild;
+          svgNode.style.height = '100%';
+          svgNode.style.width = 'auto';
+          svgNode.style.maxWidth = '100%';
+          thumbEl.appendChild(svgWrap);
+
+          const src = getDeviceImgSrc(comp.type, 'front');
+          if (src) {
+            const img = document.createElement('img');
+            img.className = 'w-full h-full object-contain rounded-md';
+            img.style.display = 'none';
+            img.onload = () => {
+              if (img.complete && img.naturalWidth > 0) {
+                svgWrap.style.display = 'none';
+                img.style.display = 'block';
+              }
+            };
+            img.src = src;
+            thumbEl.appendChild(img);
+          }
+        }
+
+        layer.appendChild(card);
+      });
+
+      // Bind Wall Events
+      layer.querySelectorAll('[data-inspect]').forEach(el => el.addEventListener('click', (e) => {
+        if (e.target.closest('[data-remove-comp]')) return;
+        openInspector(el.dataset.inspect);
+      }));
+      layer.querySelectorAll('[data-action="toggle-breaker"]').forEach(el => el.addEventListener('click', () => {
+        state.breakerState = state.breakerState === 'OFF' ? 'ON' : 'OFF';
+        runSimulationAndUpdateUI();
+      }));
+      layer.querySelectorAll('[data-toggle-switch]').forEach(el => el.addEventListener('click', () => {
+        state.switchStates[el.dataset.toggleSwitch] = !state.switchStates[el.dataset.toggleSwitch];
+        runSimulationAndUpdateUI();
+      }));
+      layer.querySelectorAll('[data-gfci-test]').forEach(el => el.addEventListener('click', () => {
+        const id = el.dataset.gfciTest;
+        if (state.simResult.gfciStatus[id]?.powered) {
+          state.gfciTripped[id] = true;
+          runSimulationAndUpdateUI();
+        }
+      }));
+      layer.querySelectorAll('[data-gfci-reset]').forEach(el => el.addEventListener('click', () => {
+        state.gfciTripped[el.dataset.gfciReset] = false;
+        runSimulationAndUpdateUI();
+      }));
+      layer.querySelectorAll('[data-tester]').forEach(el => el.addEventListener('click', () => {
+        state.testerCompId = el.dataset.tester;
+        renderWall();
+        updateDiagnosticBar();
+      }));
+      layer.querySelectorAll('[data-remove-comp]').forEach(el => el.addEventListener('click', () => {
+        const id = el.dataset.removeComp;
+        state.components = state.components.filter(c => c.id !== id);
+        state.wires = state.wires.filter(w => w.fromComp !== id && w.toComp !== id);
+        if (state.testerCompId === id) state.testerCompId = null;
+        runSimulationAndUpdateUI();
+      }));
+
+      requestAnimationFrame(drawWallWires);
+    }
+
+    function drawWallWires() {
+      const svg = document.getElementById('wireSvg');
+      const wallRect = document.getElementById('wallContainer').getBoundingClientRect();
+      svg.innerHTML = '';
+      const pairCounts = {};
+
+      state.wires.forEach(w => {
+        const elA = document.querySelector(`[data-comp-id="${w.fromComp}"]`);
+        const elB = document.querySelector(`[data-comp-id="${w.toComp}"]`);
+        if (!elA || !elB) return;
+
+        const rA = elA.getBoundingClientRect(), rB = elB.getBoundingClientRect();
+        const x1 = (rA.left + rA.width / 2) - wallRect.left;
+        const y1 = (rA.top + rA.height / 2) - wallRect.top - 14;
+        const x2 = (rB.left + rB.width / 2) - wallRect.left;
+        const y2 = (rB.top + rB.height / 2) - wallRect.top - 14;
+
+        const key = [w.fromComp, w.toComp].sort().join('|');
+        const idx = pairCounts[key] || 0;
+        pairCounts[key] = idx + 1;
+        const spread = (idx % 2 === 0 ? 1 : -1) * (Math.floor(idx / 2) + 1) * 22;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + spread;
+
+        if (w.color === 'white') {
+          const outline = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          outline.setAttribute('d', `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`);
+          outline.setAttribute('fill', 'none');
+          outline.setAttribute('stroke', '#475569');
+          outline.setAttribute('stroke-width', '7');
+          outline.setAttribute('stroke-linecap', 'round');
+          svg.appendChild(outline);
+        }
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', WIRE_COLORS[w.color].stroke);
+        path.setAttribute('stroke-width', '4.5');
+        path.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(path);
+      });
+    }
+    window.addEventListener('resize', drawWallWires);
+
+    function updateDiagnosticBar() {
+      const badge = document.getElementById('simStatusBadge');
+      if (state.breakerState === 'ON') {
+        badge.className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0';
+        badge.textContent = '⚡ Power: ON (120V Live)';
+      } else if (state.breakerState === 'TRIPPED') {
+        badge.className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-red-500/20 text-red-300 border border-red-500/50 trip-pulse shrink-0';
+        badge.textContent = '💥 BREAKER TRIPPED — Dead Short!';
+      } else {
+        badge.className = 'text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-700 text-slate-300 border border-slate-600 shrink-0';
+        badge.textContent = 'Power: OFF';
+      }
+
+      const led1 = document.getElementById('diagLed1'), led2 = document.getElementById('diagLed2'), led3 = document.getElementById('diagLed3');
+      const comp = state.components.find(c => c.id === state.testerCompId);
+      if (!comp) {
+        led1.className = led2.className = led3.className = 'w-4 h-4 rounded-full bg-slate-700 border border-slate-500';
+        document.getElementById('diagTesterTarget').textContent = 'Plug-in Outlet Tester (Not Attached)';
+        document.getElementById('diagTesterLabel').textContent = 'Click "Plug In Tester" on any outlet';
+        document.getElementById('diagTesterDetail').textContent = 'Verifies Hot, Neutral, Ground, Reversed Polarity, and GFCI protection.';
+      } else {
+        const res = state.simResult.outletResults[comp.id] || { label: 'NO POWER', detail: 'No 120V power.', leds: [0,0,0] };
+        led1.className = `w-4 h-4 rounded-full border ${res.leds[0] ? 'bg-amber-400 border-amber-200 shadow-[0_0_10px_#fbbf24]' : 'bg-slate-700 border-slate-500'}`;
+        led2.className = `w-4 h-4 rounded-full border ${res.leds[1] ? 'bg-amber-400 border-amber-200 shadow-[0_0_10px_#fbbf24]' : 'bg-slate-700 border-slate-500'}`;
+        led3.className = `w-4 h-4 rounded-full border ${res.leds[2] ? 'bg-red-500 border-red-300 shadow-[0_0_10px_#ef4444]' : 'bg-slate-700 border-slate-500'}`;
+        document.getElementById('diagTesterTarget').textContent = `Testing: ${comp.label}`;
+        document.getElementById('diagTesterLabel').textContent = res.label;
+        document.getElementById('diagTesterDetail').textContent = res.detail;
+      }
+
+      document.getElementById('wireListHeader').textContent = `Active Connections (${state.wires.length} wire${state.wires.length===1?'':'s'})`;
+      const list = document.getElementById('wallWireList');
+      if (state.wires.length === 0) {
+        list.innerHTML = '<div class="text-slate-500 italic">No wires connected yet.</div>';
+      } else {
+        list.innerHTML = state.wires.map(w => {
+          const cA = state.components.find(c => c.id === w.fromComp);
+          const cB = state.components.find(c => c.id === w.toComp);
+          if (!cA || !cB) return '';
+          const tA = DEVICE_CONFIG[cA.type].terminals.find(t => t.id === w.fromTerm);
+          const tB = DEVICE_CONFIG[cB.type].terminals.find(t => t.id === w.toTerm);
+          return `
+            <div class="flex items-center justify-between bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5">
+              <div class="flex items-center gap-2 truncate">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-slate-400" style="background:${WIRE_COLORS[w.color].hex}"></span>
+                <span class="truncate text-slate-200">${cA.label} (${tA?.label}) ↔ ${cB.label} (${tB?.label})</span>
+              </div>
+              <button data-del-wire="${w.id}" class="text-red-400 hover:text-red-300 font-bold ml-2 cursor-pointer">✕</button>
+            </div>
+          `;
+        }).join('');
+        list.querySelectorAll('[data-del-wire]').forEach(btn => btn.addEventListener('click', () => {
+          state.wires = state.wires.filter(w => w.id !== Number(btn.dataset.delWire));
+          runSimulationAndUpdateUI();
+        }));
+      }
+    }
+
+    document.getElementById('toggleWireListBtn').addEventListener('click', () => {
+      const list = document.getElementById('wallWireList');
+      list.classList.toggle('hidden');
+      document.getElementById('wireListChevron').textContent = list.classList.contains('hidden') ? '▼' : '▲';
+    });
+
+    /*************************************************************************
+     * 6. FIXED DEVICE VIEWER (SINGLE ACTIVE VIEW + CONSTRAINED SCALING)
+     *************************************************************************/
+    function openInspector(compId) {
+      const comp = state.components.find(c => c.id === compId);
+      if (!comp) return;
+      state.inspectorCompId = compId;
+      state.inspectorSide = 'back'; // Always default to Rear View (Terminals) for wiring!
+      document.getElementById('inspectorTitle').textContent = `${comp.label} — Device Viewer`;
+      document.getElementById('inspectorModal').classList.remove('hidden');
+      renderQuickDeviceBar();
+      renderInspectorView();
+      renderInspectorWiresList();
+      syncColorPills();
+      syncZoomButtons();
+    }
+
+    function renderQuickDeviceBar() {
+      const bar = document.getElementById('quickDeviceBar');
+      bar.innerHTML = state.components.map(c => {
+        const active = c.id === state.inspectorCompId;
+        return `<button data-jump-comp="${c.id}" class="px-2 py-0.5 rounded text-[11px] font-bold border transition cursor-pointer ${
+          active ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700'
+        }">${c.label}</button>`;
+      }).join('');
+      bar.querySelectorAll('[data-jump-comp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.inspectorCompId = btn.dataset.jumpComp;
+          const comp = state.components.find(c => c.id === state.inspectorCompId);
+          document.getElementById('inspectorTitle').textContent = `${comp.label} — Device Viewer`;
+          renderQuickDeviceBar();
+          renderInspectorView(true);
+          renderInspectorWiresList();
+        });
+      });
+    }
+
+    function setInspectorSide(side) {
+      if (state.inspectorSide === side) return;
+      state.inspectorSide = side;
+      renderInspectorView(true);
+    }
+
+    function applyInspectorZoom() {
+      const frame = document.getElementById('deviceMediaFrame');
+      const scaleVal = state.inspectorZoom === 'fit' ? 1 : Number(state.inspectorZoom);
+      frame.style.transform = `scale(${scaleVal})`;
+    }
+
+    function syncZoomButtons() {
+      document.querySelectorAll('.zoom-btn').forEach(btn => {
+        const active = btn.dataset.zoom === state.inspectorZoom;
+        btn.className = `zoom-btn px-2 py-0.5 rounded text-[11px] font-bold cursor-pointer ${
+          active ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'
+        }`;
+      });
+      applyInspectorZoom();
+    }
+
+    document.querySelectorAll('.zoom-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.inspectorZoom = btn.dataset.zoom;
+        syncZoomButtons();
+      });
+    });
+
+    function renderInspectorView(animate = false) {
+      const comp = state.components.find(c => c.id === state.inspectorCompId);
+      if (!comp) return;
+      const cfg = DEVICE_CONFIG[comp.type];
+      const side = state.inspectorSide;
+
+      // Update segmented toggle buttons
+      const frontBtn = document.getElementById('viewFrontBtn');
+      const backBtn = document.getElementById('viewBackBtn');
+      frontBtn.className = `px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${side === 'front' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
+      backBtn.className = `px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer ${side === 'back' ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('inspectorSideLabel').textContent = side === 'front' ? 'FRONT VIEW' : 'REAR VIEW (TERMINALS)';
+
+      const frame = document.getElementById('deviceMediaFrame');
+      const renderContents = () => {
+        const isLit = comp.type === 'light' && !!state.simResult.litLights[comp.id];
+        const hotspotsLayer = mountDeviceMedia(frame, comp.type, side, isLit);
+
+        // Render screw hotspots for active side
+        cfg.terminals.filter(t => t.side === side).forEach(term => {
+          const attached = state.wires.filter(w =>
+            (w.fromComp === comp.id && w.fromTerm === term.id) ||
+            (w.toComp === comp.id && w.toTerm === term.id)
+          );
+          const isStart = state.pendingWire && state.pendingWire.fromComp === comp.id && state.pendingWire.fromTerm === term.id;
+
+          const btn = document.createElement('button');
+          btn.className = `screw-hotspot screw-${term.type} ${isStart ? 'screw-active-start' : ''}`;
+          btn.style.left = `${term.x}%`;
+          btn.style.top = `${term.y}%`;
+          btn.title = state.examMode ? 'Terminal Screw' : term.label;
+
+          let stubs = '';
+          if (attached.length > 0) {
+            stubs = `<span class="absolute -top-2 -right-2 flex -space-x-1">${attached.map(w =>
+              `<span class="w-3 h-3 rounded-full border border-slate-900 shadow" style="background:${WIRE_COLORS[w.color].hex}"></span>`
+            ).join('')}</span>`;
+          }
+
+          const labelTag = state.examMode ? '' :
+            `<span class="pointer-events-none absolute top-full mt-1 px-1.5 py-0.5 rounded bg-slate-950/90 text-[10px] font-bold text-amber-300 whitespace-nowrap border border-slate-700 shadow">${term.label}</span>`;
+
+          btn.innerHTML = `<span class="screw-slot"></span>${stubs}${labelTag}`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleScrewClick(comp.id, term.id);
+          });
+          hotspotsLayer.appendChild(btn);
+        });
+
+        applyInspectorZoom();
+      };
+
+      if (animate) {
+        frame.classList.add('is-switching');
+        setTimeout(() => {
+          renderContents();
+          frame.classList.remove('is-switching');
+        }, 120);
+      } else {
+        renderContents();
+      }
+
+      // Duplex Break-Off Tab Controls
+      const tabBox = document.getElementById('breakOffTabControls');
+      if (comp.type === 'outlet') {
+        tabBox.classList.remove('hidden');
+        const tabs = state.outletTabs[comp.id] || { hot: true, neu: true };
+        const hotBtn = document.getElementById('toggleHotTabBtn');
+        const neuBtn = document.getElementById('toggleNeuTabBtn');
+        hotBtn.textContent = tabs.hot ? 'Brass Hot Tab: INTACT (Click to Break)' : 'Brass Hot Tab: BROKEN (Split)';
+        hotBtn.className = `text-[11px] font-bold px-2.5 py-1 rounded-lg border cursor-pointer ${tabs.hot ? 'bg-amber-500/20 text-amber-300 border-amber-500/50' : 'bg-red-500/20 text-red-300 border-red-500/50'}`;
+        neuBtn.textContent = tabs.neu ? 'Silver Neutral Tab: INTACT (Click to Break)' : 'Silver Neutral Tab: BROKEN (Split)';
+        neuBtn.className = `text-[11px] font-bold px-2.5 py-1 rounded-lg border cursor-pointer ${tabs.neu ? 'bg-slate-700 text-slate-200 border-slate-500' : 'bg-red-500/20 text-red-300 border-red-500/50'}`;
+      } else {
+        tabBox.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('viewFrontBtn').addEventListener('click', () => setInspectorSide('front'));
+    document.getElementById('viewBackBtn').addEventListener('click', () => setInspectorSide('back'));
+    document.getElementById('flipDeviceBtn').addEventListener('click', () => setInspectorSide(state.inspectorSide === 'front' ? 'back' : 'front'));
+    document.getElementById('closeInspectorBtn').addEventListener('click', () => document.getElementById('inspectorModal').classList.add('hidden'));
+
+    document.getElementById('toggleHotTabBtn').addEventListener('click', () => {
+      const id = state.inspectorCompId;
+      if (!state.outletTabs[id]) state.outletTabs[id] = { hot: true, neu: true };
+      state.outletTabs[id].hot = !state.outletTabs[id].hot;
+      renderInspectorView();
+      runSimulationAndUpdateUI();
+    });
+    document.getElementById('toggleNeuTabBtn').addEventListener('click', () => {
+      const id = state.inspectorCompId;
+      if (!state.outletTabs[id]) state.outletTabs[id] = { hot: true, neu: true };
+      state.outletTabs[id].neu = !state.outletTabs[id].neu;
+      renderInspectorView();
+      runSimulationAndUpdateUI();
+    });
+
+    function handleScrewClick(compId, termId) {
+      if (!state.pendingWire) {
+        state.pendingWire = { fromComp: compId, fromTerm: termId, color: state.selectedColor };
+        updateActiveWireBanner();
+        renderInspectorView();
+      } else {
+        if (state.pendingWire.fromComp === compId && state.pendingWire.fromTerm === termId) {
+          state.pendingWire = null;
+          updateActiveWireBanner();
+          renderInspectorView();
+          return;
+        }
+        state.wires.push({
+          id: wireIdCounter++,
+          fromComp: state.pendingWire.fromComp,
+          fromTerm: state.pendingWire.fromTerm,
+          toComp: compId,
+          toTerm: termId,
+          color: state.pendingWire.color
+        });
+        state.pendingWire = null;
+        updateActiveWireBanner();
+        renderInspectorView();
+        renderInspectorWiresList();
+        runSimulationAndUpdateUI();
+      }
+    }
+
+    function updateActiveWireBanner() {
+      const banner = document.getElementById('activeWireBanner');
+      if (!state.pendingWire) { banner.classList.add('hidden'); return; }
+      const comp = state.components.find(c => c.id === state.pendingWire.fromComp);
+      const term = DEVICE_CONFIG[comp.type].terminals.find(t => t.id === state.pendingWire.fromTerm);
+      const col = WIRE_COLORS[state.pendingWire.color];
+      document.getElementById('activeWireDot').style.backgroundColor = col.hex;
+      document.getElementById('activeWireText').textContent =
+        `Connecting ${col.name} wire from ${comp.label} (${state.examMode ? 'Selected Screw' : term.label}) — click another screw or jump to another device above.`;
+      banner.classList.remove('hidden');
+    }
+
+    function renderInspectorWiresList() {
+      const list = document.getElementById('inspectorWiresList');
+      const compWires = state.wires.filter(w => w.fromComp === state.inspectorCompId || w.toComp === state.inspectorCompId);
+      if (compWires.length === 0) {
+        list.innerHTML = '<p class="text-slate-500 italic">No wires connected yet.</p>';
+        return;
+      }
+      list.innerHTML = compWires.map(w => {
+        const isFrom = w.fromComp === state.inspectorCompId;
+        const myComp = state.components.find(c => c.id === state.inspectorCompId);
+        const otherComp = state.components.find(c => c.id === (isFrom ? w.toComp : w.fromComp));
+        const myTerm = DEVICE_CONFIG[myComp.type].terminals.find(t => t.id === (isFrom ? w.fromTerm : w.toTerm));
+        return `
+          <div class="bg-slate-900 border border-slate-700 rounded-lg p-2 flex items-center justify-between gap-2">
+            <div class="flex items-start gap-2 min-w-0">
+              <span class="w-3 h-3 rounded-full mt-0.5 shrink-0 border border-slate-400" style="background:${WIRE_COLORS[w.color].hex}"></span>
+              <div class="truncate">
+                <div class="font-semibold text-slate-200 truncate">${state.examMode ? 'Terminal' : myTerm.label}</div>
+                <div class="text-[11px] text-slate-400 truncate">→ ${otherComp.label}</div>
+              </div>
+            </div>
+            <button data-rm-wire="${w.id}" class="text-red-400 hover:text-red-300 font-bold px-1.5 cursor-pointer">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-rm-wire]').forEach(btn => btn.addEventListener('click', () => {
+        state.wires = state.wires.filter(w => w.id !== Number(btn.dataset.rmWire));
+        renderInspectorView();
+        renderInspectorWiresList();
+        runSimulationAndUpdateUI();
+      }));
+    }
+
+    document.getElementById('cancelWireBtn').addEventListener('click', () => {
+      state.pendingWire = null;
+      updateActiveWireBanner();
+      if (!document.getElementById('inspectorModal').classList.contains('hidden')) renderInspectorView();
+    });
+
+    function syncColorPills() {
+      document.querySelectorAll('.wire-pill, .wire-pill-modal').forEach(btn => {
+        const active = btn.dataset.wireColor === state.selectedColor;
+        btn.classList.remove('ring-2', 'ring-amber-400', 'border-amber-400', 'bg-slate-700', 'text-white', 'border-slate-700', 'bg-slate-800', 'text-slate-300');
+        if (active) btn.classList.add('ring-2', 'ring-amber-400', 'border-amber-400', 'bg-slate-700', 'text-white');
+        else btn.classList.add('border-slate-700', 'bg-slate-800', 'text-slate-300');
+      });
+    }
+    document.querySelectorAll('.wire-pill, .wire-pill-modal').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedColor = btn.dataset.wireColor;
+        if (state.pendingWire) {
+          state.pendingWire.color = state.selectedColor;
+          updateActiveWireBanner();
+        }
+        syncColorPills();
+      });
+    });
+
+    document.getElementById('examModeToggle').addEventListener('change', (e) => {
+      state.examMode = e.target.checked;
+      updateActiveWireBanner();
+      if (!document.getElementById('inspectorModal').classList.contains('hidden')) {
+        renderInspectorView();
+        renderInspectorWiresList();
+      }
+    });
+
+    /*************************************************************************
+     * 7. TEACHER HOTSPOT CALIBRATION MODE + EXPORT CALIBRATED HTML
+     *************************************************************************/
+    let calDevice = 'outlet';
+    let calSide = 'back';
+
+    function openTeacherModal() {
+      document.getElementById('teacherModal').classList.remove('hidden');
+      document.getElementById('calStatusMsg').textContent = '';
+      renderCalibrationStage();
+    }
+
+    function renderCalibrationStage() {
+      const cfg = DEVICE_CONFIG[calDevice];
+      document.getElementById('calFilenameInput').value = calSide === 'front' ? cfg.frontImg : cfg.backImg;
+
+      document.getElementById('calSideFrontBtn').className = `py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${calSide === 'front' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-600'}`;
+      document.getElementById('calSideBackBtn').className = `py-1.5 rounded-lg text-xs font-bold border cursor-pointer ${calSide === 'back' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-900 text-slate-300 border-slate-600'}`;
+
+      const list = document.getElementById('calScrewList');
+      list.innerHTML = cfg.terminals.map(t => `
+        <div class="flex items-center justify-between bg-slate-900 border border-slate-700 rounded px-2 py-1">
+          <span class="truncate text-slate-200">${t.label}</span>
+          <button data-toggle-side="${t.id}" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 hover:bg-indigo-600 text-white uppercase cursor-pointer">${t.side}</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-toggle-side]').forEach(btn => btn.addEventListener('click', () => {
+        const term = cfg.terminals.find(t => t.id === btn.dataset.toggleSide);
+        term.side = term.side === 'front' ? 'back' : 'front';
+        renderCalibrationStage();
+      }));
+
+      const frame = document.getElementById('calMediaFrame');
+      const hotspotsLayer = mountDeviceMedia(frame, calDevice, calSide, false);
+
+      cfg.terminals.filter(t => t.side === calSide).forEach(term => {
+        const dot = document.createElement('div');
+        dot.className = `screw-hotspot screw-${term.type}`;
+        dot.style.left = `${term.x}%`;
+        dot.style.top = `${term.y}%`;
+        dot.style.cursor = 'grab';
+        dot.innerHTML = `<span class="screw-slot"></span><span class="pointer-events-none absolute top-full mt-1 px-1.5 py-0.5 rounded bg-slate-950/90 text-[10px] font-bold text-amber-300 whitespace-nowrap">${term.label} (${term.x}%, ${term.y}%)</span>`;
+
+        dot.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          dot.setPointerCapture(e.pointerId);
+          dot.style.cursor = 'grabbing';
+          const onMove = (ev) => {
+            const rect = frame.getBoundingClientRect();
+            const nx = Math.max(2, Math.min(98, Math.round(((ev.clientX - rect.left) / rect.width) * 100)));
+            const ny = Math.max(2, Math.min(98, Math.round(((ev.clientY - rect.top) / rect.height) * 100)));
+            term.x = nx; term.y = ny;
+            dot.style.left = `${nx}%`;
+            dot.style.top = `${ny}%`;
+            dot.querySelector('span:last-child').textContent = `${term.label} (${nx}%, ${ny}%)`;
+          };
+          const onUp = () => {
+            dot.style.cursor = 'grab';
+            dot.removeEventListener('pointermove', onMove);
+            dot.removeEventListener('pointerup', onUp);
+          };
+          dot.addEventListener('pointermove', onMove);
+          dot.addEventListener('pointerup', onUp);
+        });
+        hotspotsLayer.appendChild(dot);
+      });
+    }
+
+    document.getElementById('teacherSetupBtn').addEventListener('click', openTeacherModal);
+    document.getElementById('closeTeacherBtn').addEventListener('click', () => {
+      document.getElementById('teacherModal').classList.add('hidden');
+      renderWall();
+    });
+    document.getElementById('calDeviceSelect').addEventListener('change', (e) => { calDevice = e.target.value; renderCalibrationStage(); });
+    document.getElementById('calSideFrontBtn').addEventListener('click', () => { calSide = 'front'; renderCalibrationStage(); });
+    document.getElementById('calSideBackBtn').addEventListener('click', () => { calSide = 'back'; renderCalibrationStage(); });
+    document.getElementById('calFilenameInput').addEventListener('input', (e) => {
+      if (calSide === 'front') DEVICE_CONFIG[calDevice].frontImg = e.target.value.trim();
+      else DEVICE_CONFIG[calDevice].backImg = e.target.value.trim();
+      renderCalibrationStage();
+    });
+    document.getElementById('calPhotoUpload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        uploadedPreviews[`${calDevice}_${calSide}`] = ev.target.result;
+        renderCalibrationStage();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('calSaveBrowserBtn').addEventListener('click', () => {
+      localStorage.setItem('electrical_sim_calibration_v2', JSON.stringify(DEVICE_CONFIG));
+      document.getElementById('calStatusMsg').textContent = '✓ Saved calibration to this browser!';
+    });
+    document.getElementById('calResetBtn').addEventListener('click', () => {
+      DEVICE_CONFIG = JSON.parse(JSON.stringify(DEFAULT_DEVICE_CONFIG));
+      localStorage.removeItem('electrical_sim_calibration_v2');
+      renderCalibrationStage();
+      document.getElementById('calStatusMsg').textContent = '↺ Reset to default coordinates.';
+    });
+    document.getElementById('calDownloadHtmlBtn').addEventListener('click', () => {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const markerRegex = /\/\/ __CALIBRATION_DATA_START__[\s\S]*?\/\/ __CALIBRATION_DATA_END__/;
+      const replacement = `// __CALIBRATION_DATA_START__\n    const DEFAULT_DEVICE_CONFIG = ${JSON.stringify(DEVICE_CONFIG, null, 2)};\n    // __CALIBRATION_DATA_END__`;
+      const exported = fullHtml.replace(markerRegex, replacement);
+      const blob = new Blob([exported], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      document.getElementById('calStatusMsg').textContent = '⬇ Downloaded calibrated index.html!';
+    });
+
+    /*************************************************************************
+     * 8. ZERO-LOGIN STUDENT COMPLETION SUMMARY
+     *************************************************************************/
+    function checkWorkAndOpenSummary() {
+      const lab = LABS[state.activeLabId];
+      const checks = [];
+      let allPassed = true;
+
+      if (lab.id === 'lab1') {
+        const res = evaluateCircuit(true, {}, {});
+        if (res.shortCircuit) { checks.push({ pass: false, text: 'Dead Short detected when breaker is ON.' }); allPassed = false; }
+        else {
+          const out = res.outletResults['outlet1'];
+          const ok = out?.code === 'CORRECT';
+          checks.push({ pass: ok, text: `Duplex Outlet Tester: ${out ? out.label : 'OPEN HOT'}` });
+          if (!ok) allPassed = false;
+        }
+      } else if (lab.id === 'lab2') {
+        const rOff = evaluateCircuit(true, { sw1: false }, {});
+        const rOn = evaluateCircuit(true, { sw1: true }, {});
+        if (rOff.shortCircuit || rOn.shortCircuit) { checks.push({ pass: false, text: 'Dead Short detected.' }); allPassed = false; }
+        else {
+          const ok1 = !rOff.litLights['light1'], ok2 = !!rOn.litLights['light1'], okPol = !!rOn.lightPolarityOk['light1'];
+          checks.push({ pass: ok1, text: ok1 ? 'Switch OFF → Lampholder is OFF' : 'Switch OFF → Lampholder should be OFF' });
+          checks.push({ pass: ok2, text: ok2 ? 'Switch ON → Lampholder is ON' : 'Switch ON → Lampholder did not light up' });
+          checks.push({ pass: okPol, text: okPol ? 'Lampholder polarity correct (Hot to Brass, Neutral to Silver)' : 'Check Lampholder polarity (Hot should feed Brass screw)' });
+          if (!ok1 || !ok2) allPassed = false;
+        }
+      } else if (lab.id === 'lab3') {
+        const rOff = evaluateCircuit(true, { sw1: false }, {});
+        const rOn = evaluateCircuit(true, { sw1: true }, {});
+        if (rOff.shortCircuit || rOn.shortCircuit) { checks.push({ pass: false, text: 'Dead Short detected.' }); allPassed = false; }
+        else {
+          const outOk = rOff.outletResults['outlet1']?.code === 'CORRECT' && rOn.outletResults['outlet1']?.code === 'CORRECT';
+          const swOk = !rOff.litLights['light1'] && !!rOn.litLights['light1'];
+          checks.push({ pass: outOk, text: outOk ? 'Outlet remains CORRECT (Always-Hot) regardless of switch position' : 'Outlet must stay properly wired & powered when switch is OFF and ON' });
+          checks.push({ pass: swOk, text: swOk ? 'Single-Pole Switch controls Lampholder properly' : 'Single-Pole Switch did not properly toggle Lampholder' });
+          if (!outOk || !swOk) allPassed = false;
+        }
+      } else if (lab.id === 'lab4') {
+        const rReset = evaluateCircuit(true, {}, { gfci1: false });
+        const rTrip  = evaluateCircuit(true, {}, { gfci1: true });
+        if (rReset.shortCircuit || rTrip.shortCircuit) { checks.push({ pass: false, text: 'Dead Short detected.' }); allPassed = false; }
+        else {
+          const gOk = rReset.outletResults['gfci1']?.code === 'CORRECT';
+          const dOk = rReset.outletResults['outlet1']?.code === 'CORRECT';
+          const dCut = rTrip.outletResults['outlet1']?.code === 'OPEN_HOT';
+          checks.push({ pass: gOk, text: gOk ? 'GFCI Outlet: CORRECT when RESET' : `GFCI Outlet: ${rReset.outletResults['gfci1']?.label}` });
+          checks.push({ pass: dOk, text: dOk ? 'Downstream Outlet: CORRECT when GFCI RESET' : `Downstream Outlet: ${rReset.outletResults['outlet1']?.label}` });
+          checks.push({ pass: dCut, text: dCut ? 'GFCI TEST cuts power to Downstream Outlet (LOAD protected!)' : 'Downstream Outlet stayed hot when GFCI tripped — check LOAD wiring.' });
+          if (!gOk || !dOk || !dCut) allPassed = false;
+        }
+      } else if (lab.id === 'lab5') {
+        const combos = [{sw3a:false,sw3b:false},{sw3a:true,sw3b:false},{sw3a:false,sw3b:true},{sw3a:true,sw3b:true}];
+        const resList = combos.map(c => evaluateCircuit(true, c, {}));
+        if (resList.some(r => r.shortCircuit)) { checks.push({ pass: false, text: 'Dead Short detected in a switch position.' }); allPassed = false; }
+        else {
+          const s = resList.map(r => !!r.litLights['light1']);
+          const ok = (s[0] === s[3]) && (s[1] === s[2]) && (s[0] !== s[1]);
+          checks.push({ pass: ok, text: ok ? 'Both 3-Way switches independently control the Lampholder across all 4 positions!' : '3-Way logic incomplete: flipping either switch must toggle the light.' });
+          if (!ok) allPassed = false;
+        }
+      } else if (lab.id === 'lab6') {
+        const combos = [];
+        [false,true].forEach(a => [false,true].forEach(b => [false,true].forEach(c => combos.push({sw3a:a,sw4:b,sw3b:c}))));
+        const resList = combos.map(c => evaluateCircuit(true, c, {}));
+        if (resList.some(r => r.shortCircuit)) { checks.push({ pass: false, text: 'Dead Short detected in a switch position.' }); allPassed = false; }
+        else {
+          let ok = true;
+          for (let i = 0; i < 8; i++) {
+            const litI = !!resList[i].litLights['light1'];
+            if (litI === !!resList[i ^ 1].litLights['light1'] || litI === !!resList[i ^ 2].litLights['light1'] || litI === !!resList[i ^ 4].litLights['light1']) ok = false;
+          }
+          checks.push({ pass: ok, text: ok ? 'All three switches (3-Way + 4-Way + 3-Way) independently toggle the Lampholder across all 8 combinations!' : '4-Way logic incomplete: flipping any of the 3 switches must toggle the light.' });
+          if (!ok) allPassed = false;
+        }
+      } else {
+        const res = evaluateCircuit(true, state.switchStates, state.gfciTripped);
+        checks.push({ pass: !res.shortCircuit, text: res.shortCircuit ? 'Dead Short detected!' : 'Sandbox circuit energized with no dead shorts.' });
+        if (res.shortCircuit) allPassed = false;
+      }
+
+      const necNotes = [];
+      state.wires.forEach(w => {
+        const cA = state.components.find(c => c.id === w.fromComp), cB = state.components.find(c => c.id === w.toComp);
+        if (!cA || !cB) return;
+        const tA = DEVICE_CONFIG[cA.type].terminals.find(t => t.id === w.fromTerm);
+        const tB = DEVICE_CONFIG[cB.type].terminals.find(t => t.id === w.toTerm);
+        if ((tA.type === 'green' || tB.type === 'green') && w.color !== 'green') {
+          necNotes.push(`Ground connection (${cA.label} to ${cB.label}) uses ${WIRE_COLORS[w.color].name} instead of Green/Bare.`);
+        }
+        if ((tA.type === 'silver' && tB.type === 'silver') && w.color !== 'white') {
+          necNotes.push(`Neutral connection (${cA.label} to ${cB.label}) uses ${WIRE_COLORS[w.color].name} instead of White.`);
+        }
+      });
+      if (necNotes.length === 0 && state.wires.length > 0) necNotes.push('Wire colors follow US/NEC 120V conventions.');
+      if (state.wires.length === 0) necNotes.push('No wires have been installed yet.');
+
+      document.getElementById('summaryLabTitle').textContent = lab.title;
+      document.getElementById('summaryDate').textContent = new Date().toLocaleString();
+      const badge = document.getElementById('summaryResultBadge');
+      badge.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-extrabold mb-3 ${allPassed ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-red-100 text-red-800 border border-red-300'}`;
+      badge.textContent = allPassed ? '✅ PASSED ALL FUNCTIONAL TESTS' : '⚠️ NEEDS TROUBLESHOOTING';
+
+      document.getElementById('summaryFunctionalChecks').innerHTML = checks.map(c =>
+        `<div class="flex items-start gap-2 font-medium ${c.pass ? 'text-emerald-700' : 'text-red-700'}"><span>${c.pass ? '✓' : '✗'}</span><span>${c.text}</span></div>`
+      ).join('');
+      document.getElementById('summaryNecNotes').innerHTML = necNotes.map(n => `<li>${n}</li>`).join('');
+      document.getElementById('summaryModal').classList.remove('hidden');
+    }
+
+    document.getElementById('checkWorkBtn').addEventListener('click', checkWorkAndOpenSummary);
+    document.getElementById('closeSummaryBtn').addEventListener('click', () => document.getElementById('summaryModal').classList.add('hidden'));
+    document.getElementById('closeSummaryBtn2').addEventListener('click', () => document.getElementById('summaryModal').classList.add('hidden'));
+    document.getElementById('printSummaryBtn').addEventListener('click', () => window.print());
+
+    /*************************************************************************
+     * 9. LAB LOADING, SANDBOX & BOOTSTRAP
+     *************************************************************************/
+    function loadLab(labId) {
+      state.activeLabId = labId;
+      state.components = JSON.parse(JSON.stringify(LABS[labId].components));
+      state.breakerState = 'OFF';
+      state.wires = [];
+      state.pendingWire = null;
+      state.switchStates = {};
+      state.gfciTripped = {};
+      state.outletTabs = {};
+      state.testerCompId = null;
+
+      state.components.forEach(c => {
+        if (c.type.startsWith('switch')) state.switchStates[c.id] = false;
+        if (c.type === 'gfci') state.gfciTripped[c.id] = false;
+        if (c.type === 'outlet') state.outletTabs[c.id] = { hot: true, neu: true };
+      });
+      updateActiveWireBanner();
+      runSimulationAndUpdateUI();
+    }
+
+    document.getElementById('labSelect').addEventListener('change', (e) => loadLab(e.target.value));
+    document.getElementById('clearWiresBtn').addEventListener('click', () => {
+      state.wires = [];
+      state.pendingWire = null;
+      if (state.breakerState === 'TRIPPED') state.breakerState = 'OFF';
+      updateActiveWireBanner();
+      runSimulationAndUpdateUI();
+    });
+
+    document.querySelectorAll('[data-add-device]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.addDevice;
+        const id = `${type}_${sandboxCounter++}`;
+        state.components.push({ id, type, label: `${DEVICE_CONFIG[type].name}` });
+        if (type.startsWith('switch')) state.switchStates[id] = false;
+        if (type === 'gfci') state.gfciTripped[id] = false;
+        if (type === 'outlet') state.outletTabs[id] = { hot: true, neu: true };
+        runSimulationAndUpdateUI();
+      });
+    });
+
+    window.onload = () => {
+      syncColorPills();
+      loadLab('lab1');
+    };
+  </script>
+</body>
+</html>
