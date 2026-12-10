@@ -559,6 +559,7 @@
 
             <button id="calSaveBrowserBtn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-lg cursor-pointer">💾 Save to This Browser</button>
             <button id="calDownloadHtmlBtn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold py-2 rounded-lg shadow cursor-pointer">⬇ Download Calibrated index.html</button>
+            <button id="calCopyHtmlBtn" class="w-full bg-slate-700 hover:bg-slate-600 text-amber-200 text-xs font-bold py-1.5 rounded-lg border border-slate-600 cursor-pointer">📋 Copy Calibrated HTML (Backup)</button>
             <button id="calResetBtn" class="w-full bg-slate-700 hover:bg-red-900/70 text-slate-200 text-xs font-semibold py-1.5 rounded-lg cursor-pointer">↺ Reset All to Defaults</button>
             <div id="calStatusMsg" class="text-[11px] text-emerald-400 font-semibold text-center min-h-[16px]"></div>
           </div>
@@ -2222,32 +2223,54 @@
       }
     }
 
-    function exportCleanCalibratedIndexHtml() {
-      const cloneDoc = document.documentElement.cloneNode(true);
+    function buildCleanCalibratedIndexHtmlString() {
+      const cloneRoot = document.documentElement.cloneNode(true);
 
-      cloneDoc.querySelectorAll('grammarly-desktop-integration, grammarly-assistant-notch-view, [data-grammarly-shadow-root]').forEach(el => el.remove());
-      cloneDoc.querySelectorAll('head style:not([data-app-style="true"])').forEach(el => el.remove());
+      // Remove browser extension tags (such as Grammarly)
+      cloneRoot.querySelectorAll('grammarly-desktop-integration, grammarly-assistant-notch-view, [data-grammarly-shadow-root]').forEach(el => el.remove());
 
+      // Remove runtime-generated Tailwind style tags so only the app stylesheet remains
+      cloneRoot.querySelectorAll('head style:not([data-app-style="true"])').forEach(el => el.remove());
+
+      // Ensure all modals and banners default to hidden (Student Mode)
       ['deviceModal', 'teacherModal', 'summaryModal', 'activeWireBanner'].forEach(id => {
-        const el = cloneDoc.getElementById(id);
+        const el = cloneRoot.querySelector('#' + id);
         if (el) el.classList.add('hidden');
       });
 
-      const dataScript = cloneDoc.getElementById('calibrated-data');
+      // Clear dynamic runtime containers so exported HTML stays clean
+      ['wallComponentsLayer', 'wireSvg', 'calMediaFrame', 'calScrewList', 'toastContainer', 'wallWireList', 'inspectorWiresList'].forEach(id => {
+        const el = cloneRoot.querySelector('#' + id);
+        if (el) el.innerHTML = '';
+      });
+
+      // Embed compressed images and screw coordinates safely
+      const dataScript = cloneRoot.querySelector('#calibrated-data');
       if (dataScript) {
-        dataScript.textContent = JSON.stringify(calibratedConfig);
+        dataScript.textContent = JSON.stringify(calibratedConfig).replace(/</g, '\\u003c');
       }
 
-      const htmlString = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
-      const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      return '<!DOCTYPE html>\n' + cloneRoot.outerHTML;
+    }
+
+    function exportCleanCalibratedIndexHtml() {
+      try {
+        const htmlString = buildCleanCalibratedIndexHtmlString();
+        const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2500);
+        return true;
+      } catch (err) {
+        console.error('Export failed:', err);
+        return false;
+      }
     }
 
     /*************************************************************************
@@ -2488,8 +2511,29 @@
     });
 
     document.getElementById('calDownloadHtmlBtn').addEventListener('click', () => {
-      exportCleanCalibratedIndexHtml();
-      document.getElementById('calStatusMsg').textContent = '⬇ Downloaded clean index.html (Student Mode default, zero extension tags)!';
+      const ok = exportCleanCalibratedIndexHtml();
+      document.getElementById('calStatusMsg').textContent = ok
+        ? '⬇ Downloaded clean index.html to your Downloads folder!'
+        : '⚠ Download blocked by preview frame — use Copy Calibrated HTML below.';
+    });
+
+    document.getElementById('calCopyHtmlBtn').addEventListener('click', () => {
+      try {
+        const htmlString = buildCleanCalibratedIndexHtmlString();
+        const tempArea = document.createElement('textarea');
+        tempArea.value = htmlString;
+        tempArea.style.position = 'fixed';
+        tempArea.style.left = '-9999px';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        const copied = document.execCommand('copy');
+        document.body.removeChild(tempArea);
+        document.getElementById('calStatusMsg').textContent = copied
+          ? '📋 Copied calibrated index.html code to clipboard!'
+          : '⚠ Could not copy automatically.';
+      } catch (err) {
+        document.getElementById('calStatusMsg').textContent = '⚠ Copy failed.';
+      }
     });
 
     document.getElementById('calImportHtmlUpload').addEventListener('change', (e) => {
