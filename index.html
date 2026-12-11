@@ -560,7 +560,6 @@ body {
       </div>
       <button id="closeSummaryBtn" class="no-print bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">✕</button>
     </div>
-
     <div class="p-5 overflow-y-auto space-y-4">
       <!-- Student Info (Prints cleanly on PDF) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -586,17 +585,24 @@ body {
         </div>
       </div>
 
+      <!-- Completed Assignment & Functional Checks -->
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Completed Assignment</div>
+        <div id="summaryLabTitle" class="text-base font-extrabold text-slate-900 mb-2"></div>
+        <div id="summaryResultBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-extrabold mb-3"></div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Functional &amp; Polarity Checks</div>
+        <div id="summaryFunctionalChecks" class="space-y-1.5 text-xs"></div>
+      </div>
 
+      <!-- NEC Wire-Color Audit -->
       <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
         <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">NEC Wire-Color &amp; Safety Audit</div>
         <ul id="summaryNecNotes" class="list-disc pl-4 space-y-1 text-xs text-slate-700"></ul>
       </div>
     </div>
-
     <div class="no-print bg-slate-100 border-t border-slate-200 px-5 py-3 flex items-center justify-end gap-2">
       <button id="closeSummaryBtn2" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3.5 py-2 rounded-lg cursor-pointer">Close</button>
-      <button id="printSummaryBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-lg shadow cursor-pointer">🖨️ Print / Save as PDF</button>
+      <button id="printSummaryBtn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold px-4 py-2 rounded-lg shadow cursor-pointer">🖨 Print / Save as PDF</button>
     </div>
   </div>
 </div>
