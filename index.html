@@ -562,24 +562,31 @@ body {
     </div>
 
     <div class="p-5 overflow-y-auto space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 no-print">
+      <!-- Student Info (Prints cleanly on PDF) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Student Name</label>
-          <input type="text" placeholder="Enter your full name" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <label for="studentNameInput" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Student Name</label>
+          <input id="studentNameInput" type="text" placeholder="Enter your full name" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
         </div>
         <div>
-          <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Class / Period</label>
-          <input type="text" placeholder="e.g., Period 3 Residential Wiring" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <label for="studentPeriodInput" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Class / Period</label>
+          <input id="studentPeriodInput" type="text" placeholder="e.g., Period 3 Residential Wiring" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+      </div>
+
+      <!-- Unique Verification & Session Stamp -->
+      <div class="bg-slate-900 text-slate-100 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 border border-slate-700">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Report Verification ID</div>
+          <div id="summaryVerifyCode" class="font-mono text-sm font-extrabold text-amber-400 tracking-wider">ENTER NAME &amp; PERIOD TO GENERATE</div>
+        </div>
+        <div class="text-right">
+          <div id="summarySessionMeta" class="font-mono text-[11px] text-slate-300">Session: --</div>
+          <div id="summaryBuildMeta" class="text-[10px] text-slate-400">Build Telemetry Pending</div>
         </div>
       </div>
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Completed Assignment</div>
-        <div id="summaryLabTitle" class="text-base font-extrabold text-slate-900 mb-2"></div>
-        <div id="summaryResultBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-extrabold mb-3"></div>
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Functional &amp; Polarity Checks</div>
-        <div id="summaryFunctionalChecks" class="space-y-1.5 text-xs"></div>
-      </div>
 
       <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
         <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">NEC Wire-Color &amp; Safety Audit</div>
@@ -1155,6 +1162,7 @@ function loadLab(labId) {
   document.getElementById('labObjective').textContent = lab.objective;
   document.getElementById('sandboxControls').classList.toggle('hidden', labId !== 'sandbox');
 
+  resetReportSessionLock();
   updateActiveWireBanner();
   renderWall();
   runSimulationAndUpdateUI();
@@ -2707,6 +2715,7 @@ document.getElementById('undoWireBtn').addEventListener('click', () => {
 document.getElementById('clearWiresBtn').addEventListener('click', () => {
   state.wires = [];
   state.pendingWire = null;
+  resetReportSessionLock();
   updateActiveWireBanner();
   runSimulationAndUpdateUI();
   if (!document.getElementById('deviceModal').classList.contains('hidden')) {
@@ -2914,7 +2923,132 @@ document.getElementById('closeSummaryBtn').addEventListener('click', () => {
 document.getElementById('closeSummaryBtn2').addEventListener('click', () => {
   document.getElementById('summaryModal').classList.add('hidden');
 });
-document.getElementById('printSummaryBtn').addEventListener('click', () => window.print());
+/*************************************************************************
+ * 10. UNIQUE REPORT VERIFICATION & ANTI-SHARING PRINT HANDLER
+ *************************************************************************/
+const REPORT_SESSION_ID = 'SES-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Date.now().toString(36).slice(-4).toUpperCase();
+let labAttemptStartMs = Date.now();
+let lockedReportOwner = null;
+let lastReportTimestamp = '';
+
+function resetReportSessionLock() {
+  labAttemptStartMs = Date.now();
+  lockedReportOwner = null;
+  const nameEl = document.getElementById('studentNameInput');
+  const periodEl = document.getElementById('studentPeriodInput');
+  if (nameEl) nameEl.readOnly = false;
+  if (periodEl) periodEl.readOnly = false;
+}
+
+function computeReportHash(str) {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x1b873593;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + i;
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  const part1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+  const part2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+  return `VER-${part1}-${part2}`;
+}
+
+function getCircuitFingerprint() {
+  const wireSig = state.wires
+    .map(w => `${w.from}|${w.to}|${w.color}`)
+    .sort()
+    .join(';');
+  const tabSig = Object.keys(state.outletTabs || {})
+    .sort()
+    .map(id => `${id}:${state.outletTabs[id].hotIntact ? 1 : 0}${state.outletTabs[id].neuIntact ? 1 : 0}`)
+    .join(',');
+  return `${state.activeLabId}::${wireSig}::${tabSig}`;
+}
+
+function refreshReportVerificationStamp() {
+  const nameEl = document.getElementById('studentNameInput');
+  const periodEl = document.getElementById('studentPeriodInput');
+  const codeEl = document.getElementById('summaryVerifyCode');
+  const sessionEl = document.getElementById('summarySessionMeta');
+  const buildEl = document.getElementById('summaryBuildMeta');
+  if (!nameEl || !periodEl || !codeEl) return;
+
+  const rawName = nameEl.value.trim();
+  const rawPeriod = periodEl.value.trim();
+  const normName = rawName.toLowerCase().replace(/\s+/g, ' ');
+  const normPeriod = rawPeriod.toLowerCase().replace(/\s+/g, ' ');
+
+  if (!lastReportTimestamp) {
+    lastReportTimestamp = document.getElementById('summaryDate')?.textContent || new Date().toLocaleString();
+  }
+
+  const elapsedSec = Math.max(1, Math.round((Date.now() - labAttemptStartMs) / 1000));
+  const mins = Math.floor(elapsedSec / 60);
+  const secs = elapsedSec % 60;
+  const badgeText = document.getElementById('summaryResultBadge')?.textContent || '';
+  const statusFlag = badgeText.includes('PASSED') ? 'PASS' : 'REV';
+
+  sessionEl.textContent = `${REPORT_SESSION_ID} • ${statusFlag}`;
+  buildEl.textContent = `Build Time: ${mins}m ${secs}s • Conductors: ${state.wires.length}`;
+
+  if (!normName || !normPeriod) {
+    codeEl.textContent = 'ENTER NAME & PERIOD TO GENERATE';
+    return;
+  }
+
+  const payload = [
+    normName,
+    normPeriod,
+    statusFlag,
+    getCircuitFingerprint(),
+    lastReportTimestamp,
+    REPORT_SESSION_ID
+  ].join('||');
+
+  codeEl.textContent = computeReportHash(payload);
+}
+
+['studentNameInput', 'studentPeriodInput'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', refreshReportVerificationStamp);
+});
+
+document.getElementById('checkWorkBtn').addEventListener('click', () => {
+  lastReportTimestamp = document.getElementById('summaryDate')?.textContent || new Date().toLocaleString();
+  refreshReportVerificationStamp();
+});
+
+document.getElementById('printSummaryBtn').addEventListener('click', () => {
+  const nameEl = document.getElementById('studentNameInput');
+  const periodEl = document.getElementById('studentPeriodInput');
+  const nameVal = nameEl.value.trim();
+  const periodVal = periodEl.value.trim();
+
+  if (!nameVal) {
+    alert('Please enter your Full Name before printing or saving your PDF report.');
+    nameEl.focus();
+    return;
+  }
+  if (!periodVal) {
+    alert('Please enter your Class / Period before printing or saving your PDF report.');
+    periodEl.focus();
+    return;
+  }
+
+  const normalizedOwner = nameVal.toLowerCase().replace(/\s+/g, ' ');
+  if (lockedReportOwner && lockedReportOwner !== normalizedOwner) {
+    alert(`This circuit build is already locked to "${lockedReportOwner}". Click Clear on the workbench and wire your own circuit to print a report under a different name.`);
+    return;
+  }
+
+  lockedReportOwner = normalizedOwner;
+  nameEl.readOnly = true;
+  periodEl.readOnly = true;
+  refreshReportVerificationStamp();
+  window.print();
+});
 
 window.addEventListener('resize', () => renderWallWires());
 window.addEventListener('DOMContentLoaded', () => {
